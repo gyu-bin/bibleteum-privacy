@@ -34,25 +34,54 @@
     return;
   }
 
-  // Referral links (#ref=CODE): the code written out, and an open link for the installed app.
+  // Referral links (#ref=CODE): a page of their own with the code, a copy button and three steps.
   var referral = /^#ref=([A-HJ-NP-Z2-9]{6})$/i.exec(location.hash);
   if (src === "referral" || location.hash.indexOf("#ref=") === 0) {
     document.body.classList.add("invite");
-    document.querySelectorAll(".resting, .day, .contents, .together, .closing").forEach(function (el) { el.hidden = true; });
-    document.getElementById("title").textContent = "바이블틈에 초대받았어요";
-    document.querySelector(".intro .lead").textContent = referral
-      ? "앱을 설치하고 가입할 때 추천 코드를 넣으면, 총 7일 읽은 뒤 플러스 한 달을 받아요."
-      : "추천 링크를 다시 확인해 주세요.";
-    var openReferral = document.getElementById("open");
-    openReferral.hidden = !referral;
-    if (referral) {
-      var code = referral[1].toUpperCase();
-      openReferral.href = "veruon://referral#" + code;
-      openReferral.textContent = "바이블틈에서 추천 코드 넣기";
-      var referralNote = document.getElementById("invitation-note");
-      referralNote.textContent = "추천 코드 " + code + " · 앱이 없다면 설치한 뒤 이 링크를 다시 열어 주세요.";
-      referralNote.hidden = false;
+    document.querySelectorAll(".hero, .day, .contents, .together, .closing").forEach(function (el) { el.hidden = true; });
+    document.querySelector(".top .pill").hidden = true;
+    var page = document.getElementById("referral");
+    page.hidden = false;
+    if (!referral) {
+      document.getElementById("referral-lead").textContent = "추천 링크가 올바르지 않아요. 친구에게 링크를 다시 받아 주세요.";
+      document.getElementById("referral-card").hidden = true;
+      document.getElementById("referral-steps").hidden = true;
+      return;
     }
+    var code = referral[1].toUpperCase();
+    document.title = "바이블틈 · 친구 초대 " + code;
+    document.getElementById("referral-code").textContent = code;
+    var openReferral = document.getElementById("referral-open");
+    openReferral.href = "veruon://referral#" + code;
+    openReferral.hidden = !(ios || android);
+
+    var copyButton = document.getElementById("referral-copy");
+    var copied = document.getElementById("referral-copied");
+    var reset;
+    var done = function (ok) {
+      copyButton.textContent = ok ? "복사됨" : "복사";
+      copyButton.classList.toggle("done", ok);
+      copied.textContent = ok ? "추천 코드를 복사했어요. 앱에서 붙여 넣어 주세요." : "복사하지 못했어요. 코드를 길게 눌러 복사해 주세요.";
+      clearTimeout(reset);
+      reset = setTimeout(function () { copyButton.textContent = "복사"; copyButton.classList.remove("done"); }, 2400);
+    };
+    var fallback = function () {
+      var field = document.createElement("textarea");
+      field.value = code;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(field);
+      done(ok);
+    };
+    copyButton.addEventListener("click", function () {
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).then(function () { done(true); }, fallback);
+      else fallback();
+    });
     return;
   }
 
