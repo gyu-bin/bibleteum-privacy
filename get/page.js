@@ -34,6 +34,28 @@
     return;
   }
 
+  // Referral links (#ref=CODE): the code written out, and an open link for the installed app.
+  var referral = /^#ref=([A-HJ-NP-Z2-9]{6})$/i.exec(location.hash);
+  if (src === "referral" || location.hash.indexOf("#ref=") === 0) {
+    document.body.classList.add("invite");
+    document.querySelectorAll(".resting, .day, .contents, .together, .closing").forEach(function (el) { el.hidden = true; });
+    document.getElementById("title").textContent = "바이블틈에 초대받았어요";
+    document.querySelector(".intro .lead").textContent = referral
+      ? "앱을 설치하고 가입할 때 추천 코드를 넣으면, 총 7일 읽은 뒤 플러스 한 달을 받아요."
+      : "추천 링크를 다시 확인해 주세요.";
+    var openReferral = document.getElementById("open");
+    openReferral.hidden = !referral;
+    if (referral) {
+      var code = referral[1].toUpperCase();
+      openReferral.href = "veruon://referral#" + code;
+      openReferral.textContent = "바이블틈에서 추천 코드 넣기";
+      var referralNote = document.getElementById("invitation-note");
+      referralNote.textContent = "추천 코드 " + code + " · 앱이 없다면 설치한 뒤 이 링크를 다시 열어 주세요.";
+      referralNote.hidden = false;
+    }
+    return;
+  }
+
   // Visits are counted without cookies (Cloudflare Web Analytics), except on invitations.
   var beacon = document.createElement("script");
   beacon.defer = true;
