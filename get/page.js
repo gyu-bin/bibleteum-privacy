@@ -118,8 +118,8 @@
   today.classList.add("today");
 
   // The hero phone plays the day: home → the lock → reading → opened again. Taps on the phone or the labels jump;
-  // the pause button stops it. It waits while the page is hidden or the phone is off screen, and with reduced
-  // motion it never moves by itself.
+  // the pause button stops it. It waits while the page is hidden or the phone is off screen. With reduced motion
+  // the screens still change, as a plain fade, but nothing slides, tilts or floats (2026-12-02 사용자 "폰으로 보면 안움직이네").
   var stage = document.querySelector("[data-tilt]");
   if (!stage) return;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -132,7 +132,7 @@
   var verses = stage.querySelector("[data-verses]");
   var progress = stage.querySelector("[data-progress]");
   var finish = stage.querySelector("[data-finish]");
-  var index = 0, timer = null, pressTimer = null, paused = reduce.matches, visible = true;
+  var index = 0, timer = null, pressTimer = null, paused = false, visible = true;
 
   function press(name) {
     var button = stage.querySelector('[data-press="' + name + '"]');
@@ -197,9 +197,8 @@
   stage.addEventListener("click", function () { show(index + 1); });
   document.addEventListener("visibilitychange", schedule);
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; schedule(); }, { threshold: .3 }).observe(stage);
+    new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; schedule(); }, { threshold: .15 }).observe(stage);
   }
-  if (reduce.matches) pauseButton.hidden = true;
 
   // 3D: the phone leans toward a mouse; on touch it follows a finger drag on the phone.
   var phone = stage.querySelector(".phone");
@@ -223,6 +222,21 @@
     stage.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") { stage.classList.add("dragging"); tilt(e.clientX, e.clientY); } });
     stage.addEventListener("pointermove", function (e) { if (e.pointerType !== "mouse" && stage.classList.contains("dragging")) tilt(e.clientX, e.clientY); });
     ["pointerup", "pointercancel"].forEach(function (t) { stage.addEventListener(t, function (e) { if (e.pointerType !== "mouse") untilt(); }); });
+    if (window.matchMedia("(hover: none)").matches) {
+      var scrollTicking = false;
+      var lean = function () {
+        scrollTicking = false;
+        if (stage.classList.contains("dragging")) return;
+        var r = stage.getBoundingClientRect();
+        var p = Math.max(-1, Math.min(1, ((r.top + r.height / 2) - window.innerHeight / 2) / (window.innerHeight / 2)));
+        phone.style.setProperty("--ry", (p * -14).toFixed(2) + "deg");
+        phone.style.setProperty("--rx", (p * 10).toFixed(2) + "deg");
+        stage.style.setProperty("--ry", (p * -14).toFixed(2) + "deg");
+        stage.style.setProperty("--rx", (p * 10).toFixed(2) + "deg");
+      };
+      window.addEventListener("scroll", function () { if (!scrollTicking) { scrollTicking = true; requestAnimationFrame(lean); } }, { passive: true });
+      lean();
+    }
   }
 
   show(0);

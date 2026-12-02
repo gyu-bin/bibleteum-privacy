@@ -148,6 +148,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-o
 .hero-phone { position: relative; transform-style: preserve-3d; animation: float 9s ease-in-out infinite; }
 .hero-phone .phone { position: relative; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 700ms var(--ease-out); }
 .hero-phone.dragging .phone { transition-duration: 120ms; }
+@media (hover: none) { .hero-phone .phone, .floor-shadow { transition-duration: 300ms; } }
 .phone.deep::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #0b0b0e; transform: translateZ(-18px); box-shadow: 0 0 0 1px #2c2c34; }
 .phone.deep::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(115deg, rgba(255, 255, 255, .16), transparent 38%); transform: translateZ(2px); }
 .hero-phone .glass { transform: translateZ(1px); }
@@ -296,7 +297,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-o
 
 @media (prefers-reduced-motion: reduce) {
   .hero-phone { animation: none; }
-  .hero-phone .phone, .floor-shadow, .hero-phone .scr, .step-phone .phone, .mock-btn { transition: none; }
+  .hero-phone .phone, .floor-shadow, .step-phone .phone, .mock-btn { transition: none; }
+  .hero-phone .scr, .hero-phone .scr.leave { transform: none; transition: opacity 400ms ease; }
   .hero-phone .done.on .done-check, .hero-phone .done.on .done-title, .hero-phone .done.on .done-unlock, .mock-btn.pressing::after { animation: none; }
   html { scroll-behavior: auto; }
   .store, .top-cta, .mail, .copy { transition: none; }
