@@ -212,6 +212,29 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-o
 .fine { margin-top: 12px; color: var(--muted); font-size: .9rem; }
 
 /* Churches and groups */
+/* Free vs Plus (2026-12-02 사용자 "무료/플러스 버전 비교표 있어야할듯"): the app's comparison rows (PlanCompare, PD-462). */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.compare { padding-block: 56px 24px; }
+.compare-lead { margin-top: 12px; max-width: 34em; color: var(--muted); }
+.plan-table { width: 100%; margin-top: 26px; border-collapse: collapse; }
+.plan-table th, .plan-table td { padding: 16px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; font-weight: 400; }
+.plan-table thead th { padding-block: 0 12px; font-size: .9rem; font-weight: 600; color: var(--muted); }
+.plan-table th[scope="row"] b { display: block; font-weight: 600; }
+.plan-table .note { display: block; margin-top: 2px; color: var(--muted); font-size: .9rem; }
+.plan-table td, .plan-table thead th:not(:first-child) { width: 140px; text-align: center; font-weight: 600; }
+.plan-table .plus { color: var(--red); background: rgba(196, 56, 82, .05); }
+.plan-table thead th.plus { border-radius: 12px 12px 0 0; padding-top: 12px; }
+.plan-table td svg { display: inline-block; vertical-align: middle; }
+.plan-table td:not(.plus) { color: var(--ink); }
+.plan-table td:not(.plus) [aria-hidden] { color: var(--muted); font-weight: 400; }
+.free-all { margin-top: 20px; padding: 18px 20px; border-radius: 14px; background: var(--grouped); }
+.free-all b { display: block; font-weight: 600; }
+.free-all span { display: block; margin-top: 4px; color: var(--muted); font-size: .95rem; }
+@media (max-width: 560px) {
+  .plan-table td, .plan-table thead th:not(:first-child) { width: 76px; font-size: .92rem; }
+  .plan-table th[scope="row"] { padding-right: 10px; }
+}
+
 .together { padding-block: 56px 24px; }
 .card { padding: clamp(28px, 4vw, 44px); border-radius: 16px; background: var(--grouped); }
 .card .section-title { font-size: clamp(1.6rem, 2.8vw, 2.1rem); }
