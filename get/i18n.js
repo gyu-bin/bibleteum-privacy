@@ -5,6 +5,17 @@
   var LANGS = ["ko", "en", "es", "pt"];
   var D = {
 "en": {
+"가족 플러스 초대": "Family Plus invite",
+"플러스를<br><span>함께 써요</span>": "Share<br><span>Plus together</span>",
+"초대를 받으면 따로 결제하지 않고 바이블틈 플러스를 함께 써요.": "With this invite you share Bible Teum Plus without paying for it yourself.",
+"초대 코드": "Invite code",
+"<b>앱 받기</b><span>아래에서 바이블틈을 설치하고 로그인해요.</span>": "<b>Get the app</b><span>Install Bible Teum below and sign in.</span>",
+"<b>초대 열기</b><span>이 링크를 다시 열고 ‘바이블틈에서 초대 열기’를 눌러요. 첫 설정 중이라면 설정을 마친 뒤 가족 플러스가 열려요.</span>": "<b>Open the invite</b><span>Open this link again and tap ‘Open the invite in Bible Teum’. If you're still in setup, Family Plus opens once it's done.</span>",
+"<b>함께 쓰기</b><span>누구의 플러스인지 확인하고 ‘플러스 함께 쓰기’를 누르면 바로 플러스를 써요.</span>": "<b>Share it</b><span>Check whose Plus it is and tap ‘Share Plus’ — Plus starts right away.</span>",
+"링크가 열리지 않으면 앱의 설정 › 플러스 › 가족 플러스에 초대 코드를 넣어 주세요.": "If the link doesn't open, enter the invite code in the app under Settings › Plus › Family Plus.",
+"초대 링크가 올바르지 않아요. 초대한 분께 링크를 다시 받아 주세요.": "This invite link isn't valid. Ask the person who invited you to send it again.",
+"바이블틈 · 가족 플러스 초대": "Bible Teum · Family Plus invite",
+"초대 코드를 복사했어요. 앱에서 붙여 넣어 주세요.": "Code copied. Paste it in the app.",
 "바이블틈 · 앱을 열기 전, 말씀 먼저": "Bible Teum · Scripture before your apps",
 "바이블틈": "Bible Teum",
 "앱 받기": "Get the app",
@@ -153,6 +164,17 @@
 "빛을 낮이라 칭하시고 어두움을 밤이라 칭하시니라": "God called the light “day”, and the darkness he called “night”. There was evening and there was morning, the first day."
 },
 "es": {
+"가족 플러스 초대": "Invitación a Plus Familiar",
+"플러스를<br><span>함께 써요</span>": "Compartan<br><span>Plus juntos</span>",
+"초대를 받으면 따로 결제하지 않고 바이블틈 플러스를 함께 써요.": "Con esta invitación compartes Bible Teum Plus sin pagarlo tú.",
+"초대 코드": "Código de invitación",
+"<b>앱 받기</b><span>아래에서 바이블틈을 설치하고 로그인해요.</span>": "<b>Descarga la app</b><span>Instala Bible Teum abajo e inicia sesión.</span>",
+"<b>초대 열기</b><span>이 링크를 다시 열고 ‘바이블틈에서 초대 열기’를 눌러요. 첫 설정 중이라면 설정을 마친 뒤 가족 플러스가 열려요.</span>": "<b>Abre la invitación</b><span>Abre este enlace otra vez y toca ‘Abrir la invitación en Bible Teum’. Si aún estás en la configuración, Plus Familiar se abre al terminarla.</span>",
+"<b>함께 쓰기</b><span>누구의 플러스인지 확인하고 ‘플러스 함께 쓰기’를 누르면 바로 플러스를 써요.</span>": "<b>Compártelo</b><span>Revisa de quién es el Plus y toca ‘Compartir Plus’: Plus empieza de inmediato.</span>",
+"링크가 열리지 않으면 앱의 설정 › 플러스 › 가족 플러스에 초대 코드를 넣어 주세요.": "Si el enlace no se abre, ingresa el código en la app en Configuración › Plus › Plus Familiar.",
+"초대 링크가 올바르지 않아요. 초대한 분께 링크를 다시 받아 주세요.": "Este enlace de invitación no es válido. Pide a quien te invitó que lo envíe otra vez.",
+"바이블틈 · 가족 플러스 초대": "Bible Teum · Invitación a Plus Familiar",
+"초대 코드를 복사했어요. 앱에서 붙여 넣어 주세요.": "Código copiado. Pégalo en la app.",
 "바이블틈 · 앱을 열기 전, 말씀 먼저": "Bible Teum · La Palabra antes que tus apps",
 "바이블틈": "Bible Teum",
 "앱 받기": "Descargar",
@@ -301,6 +323,17 @@
 "빛을 낮이라 칭하시고 어두움을 밤이라 칭하시니라": "A la luz Dios la llamó «día», y a la oscuridad la llamó «noche». Pasó la tarde y pasó la mañana, y se completó, así, el primer día."
 },
 "pt": {
+"가족 플러스 초대": "Convite para o Plus Família",
+"플러스를<br><span>함께 써요</span>": "Usem o<br><span>Plus juntos</span>",
+"초대를 받으면 따로 결제하지 않고 바이블틈 플러스를 함께 써요.": "Com este convite você usa o Bible Teum Plus sem pagar à parte.",
+"초대 코드": "Código de convite",
+"<b>앱 받기</b><span>아래에서 바이블틈을 설치하고 로그인해요.</span>": "<b>Baixe o app</b><span>Instale o Bible Teum abaixo e entre na sua conta.</span>",
+"<b>초대 열기</b><span>이 링크를 다시 열고 ‘바이블틈에서 초대 열기’를 눌러요. 첫 설정 중이라면 설정을 마친 뒤 가족 플러스가 열려요.</span>": "<b>Abra o convite</b><span>Abra este link de novo e toque em ‘Abrir o convite no Bible Teum’. Se ainda estiver na configuração, o Plus Família abre quando ela terminar.</span>",
+"<b>함께 쓰기</b><span>누구의 플러스인지 확인하고 ‘플러스 함께 쓰기’를 누르면 바로 플러스를 써요.</span>": "<b>Use junto</b><span>Confira de quem é o Plus e toque em ‘Compartilhar o Plus’: o Plus começa na hora.</span>",
+"링크가 열리지 않으면 앱의 설정 › 플러스 › 가족 플러스에 초대 코드를 넣어 주세요.": "Se o link não abrir, digite o código no app em Configurações › Plus › Plus Família.",
+"초대 링크가 올바르지 않아요. 초대한 분께 링크를 다시 받아 주세요.": "Este link de convite não é válido. Peça para quem convidou enviar de novo.",
+"바이블틈 · 가족 플러스 초대": "Bible Teum · Convite para o Plus Família",
+"초대 코드를 복사했어요. 앱에서 붙여 넣어 주세요.": "Código copiado. Cole no app.",
 "바이블틈 · 앱을 열기 전, 말씀 먼저": "Bible Teum · A Palavra antes dos seus apps",
 "바이블틈": "Bible Teum",
 "앱 받기": "Baixar",

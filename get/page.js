@@ -1,4 +1,4 @@
-// Download page v3. Store links, invitation mode, referral links and today's mark on the week. No scroll-driven animation.
+// Download page v3. Store links, invitation mode, referral and family invite links and today's mark on the week. No scroll-driven animation.
 (function () {
   var ua = navigator.userAgent || "";
   var android = /Android/.test(ua);
@@ -29,11 +29,42 @@
   var play = "https://play.google.com/store/apps/details?id=com.veruon.app&hl=" + playLanguage + "&referrer=" + encodeURIComponent("utm_source=" + src + "&utm_medium=get_page");
   links("android").forEach(function (a) { a.href = play; });
 
+  // The code card's copy button (referral and family invites).
+  function copier(code, prefix, copiedText) {
+    var copyButton = document.getElementById(prefix + "-copy");
+    var copied = document.getElementById(prefix + "-copied");
+    var reset;
+    var done = function (ok) {
+      copyButton.textContent = ok ? t("복사됨") : t("복사");
+      copyButton.classList.toggle("done", ok);
+      copied.textContent = ok ? copiedText : t("복사하지 못했어요. 코드를 길게 눌러 복사해 주세요.");
+      clearTimeout(reset);
+      reset = setTimeout(function () { copyButton.textContent = t("복사"); copyButton.classList.remove("done"); }, 2400);
+    };
+    var fallback = function () {
+      var field = document.createElement("textarea");
+      field.value = code;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(field);
+      done(ok);
+    };
+    copyButton.addEventListener("click", function () {
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).then(function () { done(true); }, fallback);
+      else fallback();
+    });
+  }
+
   // Group invitations show only what is needed to open them.
   var invite = /^#join=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.([A-HJ-NP-Z2-9]{6})$/i.exec(location.hash);
   if (src === "group_invite" || location.hash.indexOf("#join=") === 0) {
     document.body.classList.add("invite");
-    document.querySelectorAll(".hero-phone, .why, .steps-section, .contents, .together, .closing").forEach(function (el) { el.hidden = true; });
+    document.querySelectorAll(".hero-phone, .why, .steps-section, .contents, .compare, .together, .closing").forEach(function (el) { el.hidden = true; });
     document.getElementById("title").textContent = t("바이블틈 모임 초대");
     document.querySelector(".intro .lead").textContent = invite
       ? t("초대를 열면 코드가 채워져요. 모임에 들어갈지 앱에서 선택할 수 있어요.")
@@ -55,7 +86,7 @@
   var referral = /^#ref=([A-HJ-NP-Z2-9]{6})$/i.exec(location.hash);
   if (src === "referral" || location.hash.indexOf("#ref=") === 0) {
     document.body.classList.add("invite");
-    document.querySelectorAll(".hero, .why, .steps-section, .contents, .together, .closing").forEach(function (el) { el.hidden = true; });
+    document.querySelectorAll(".hero, .why, .steps-section, .contents, .compare, .together, .closing").forEach(function (el) { el.hidden = true; });
     document.querySelector(".top .top-cta").hidden = true;
     var page = document.getElementById("referral");
     page.hidden = false;
@@ -73,33 +104,32 @@
     openReferral.href = "veruon://referral#" + code;
     openReferral.hidden = !(ios || android);
 
-    var copyButton = document.getElementById("referral-copy");
-    var copied = document.getElementById("referral-copied");
-    var reset;
-    var done = function (ok) {
-      copyButton.textContent = ok ? t("복사됨") : t("복사");
-      copyButton.classList.toggle("done", ok);
-      copied.textContent = ok ? t("추천 코드를 복사했어요. 앱에서 붙여 넣어 주세요.") : t("복사하지 못했어요. 코드를 길게 눌러 복사해 주세요.");
-      clearTimeout(reset);
-      reset = setTimeout(function () { copyButton.textContent = t("복사"); copyButton.classList.remove("done"); }, 2400);
-    };
-    var fallback = function () {
-      var field = document.createElement("textarea");
-      field.value = code;
-      field.setAttribute("readonly", "");
-      field.style.position = "fixed";
-      field.style.opacity = "0";
-      document.body.appendChild(field);
-      field.select();
-      var ok = false;
-      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-      document.body.removeChild(field);
-      done(ok);
-    };
-    copyButton.addEventListener("click", function () {
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).then(function () { done(true); }, fallback);
-      else fallback();
-    });
+    copier(code, "referral", t("추천 코드를 복사했어요. 앱에서 붙여 넣어 주세요."));
+    translatePage();
+    return;
+  }
+
+  // 가족 플러스 invites (#family=CODE, PD-521): whose code it is, a way into the app and what to do without it.
+  var family = /^#family=([A-HJ-NP-Z2-9]{8})$/i.exec(location.hash);
+  if (src === "family" || location.hash.indexOf("#family=") === 0) {
+    document.body.classList.add("invite");
+    document.querySelectorAll(".hero, .why, .steps-section, .contents, .compare, .together, .closing").forEach(function (el) { el.hidden = true; });
+    document.querySelector(".top .top-cta").hidden = true;
+    document.getElementById("family").hidden = false;
+    if (!family) {
+      document.getElementById("family-lead").textContent = t("초대 링크가 올바르지 않아요. 초대한 분께 링크를 다시 받아 주세요.");
+      ["family-card", "family-steps", "family-note"].forEach(function (id) { document.getElementById(id).hidden = true; });
+      translatePage();
+      return;
+    }
+    var familyCode = family[1].toUpperCase();
+    var spaced = familyCode.slice(0, 4) + "-" + familyCode.slice(4);
+    document.title = t("바이블틈 · 가족 플러스 초대");
+    document.getElementById("family-code").textContent = spaced;
+    var openFamily = document.getElementById("family-open");
+    openFamily.href = "veruon://family#" + familyCode;
+    openFamily.hidden = !(ios || android);
+    copier(spaced, "family", t("초대 코드를 복사했어요. 앱에서 붙여 넣어 주세요."));
     translatePage();
     return;
   }

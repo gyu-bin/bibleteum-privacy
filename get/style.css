@@ -283,6 +283,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-o
 .referral .store b { white-space: nowrap; }
 .referral .store { padding-inline: 18px; }
 .referral .open-app { margin-top: 10px; }
+.family-open { display: flex; align-items: center; justify-content: center; min-height: 54px; margin-top: 14px; border-radius: 14px; background: var(--ink); color: var(--bg); font-size: 1.02rem; font-weight: 700; text-decoration: none; }
+.family .code { white-space: nowrap; font-size: clamp(1.5rem, 7.4vw, 2.2rem); letter-spacing: .08em; }
+.family-note { margin-top: 22px; color: var(--muted); font-size: .92rem; line-height: 1.6; }
 
 @media (hover: hover) and (pointer: fine) {
   .step:hover .step-phone .phone { transform: rotateY(-10deg) rotateX(5deg) translateY(-6px); }
