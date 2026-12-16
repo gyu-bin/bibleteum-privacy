@@ -153,7 +153,7 @@
   weekDays[new Date().getDay()].classList.add("today");
 
   // App screens are simulator captures in Korean. A language gets its own folder once its captures exist.
-  var shots = { ko: "app-ko" }[lang] || "app-ko";
+  var shots = { ko: "app-ko", en: "app-en", es: "app-es", pt: "app-pt" }[lang] || "app-ko";
   var shot = function (name) { return shots + "/" + name + ".jpg"; };
   document.querySelectorAll("img[data-shot]").forEach(function (img) { img.src = shot(img.getAttribute("data-shot")); });
 
