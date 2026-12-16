@@ -50,6 +50,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-o
 .store small { font-size: .72rem; font-weight: 500; opacity: .85; }
 .store b { font-size: 1.05rem; font-weight: 700; }
 .open-app { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: var(--muted); font-size: .94rem; text-underline-offset: 3px; }
+/* 바이블틈 PD-562 open event (January 2027 only, page.js): one quiet line under the lead, red mark on the left. */
+.launch-gift { display: grid; gap: 2px; max-width: 30em; margin-top: 22px; padding: 14px 18px; border-left: 3px solid #EE4B67; border-radius: 0 12px 12px 0; background: rgba(238, 75, 103, .12); }
+.launch-gift b { color: #F3F3F6; font-weight: 700; }
+.launch-gift span { color: #B1B1BD; font-size: .95rem; }
 
 /* Phone mock-ups, drawn in the app's current look */
 .phone { --w: 300px; width: var(--w); aspect-ratio: 9 / 19.3; padding: 9px; border-radius: calc(var(--w) * .16); background: #17171C; box-shadow: 0 30px 60px -30px rgba(23, 23, 28, .45); }

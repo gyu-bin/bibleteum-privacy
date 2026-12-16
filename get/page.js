@@ -134,6 +134,11 @@
     return;
   }
 
+  // 바이블틈 PD-562: January 2027 sign-ups get 30 days of Plus. Shown only from 2027-01-01 to 2027-01-31 (Korea time),
+  // so the band appears and leaves on its own. ?preview=launch shows it early for checking.
+  var giftStart = Date.UTC(2026, 11, 31, 15), giftEnd = Date.UTC(2027, 0, 31, 15);
+  if ((Date.now() >= giftStart && Date.now() < giftEnd) || new URLSearchParams(location.search).get("preview") === "launch") document.getElementById("launch-gift").hidden = false;
+
   // Visits are counted without cookies (Cloudflare Web Analytics), except on invitations.
   var beacon = document.createElement("script");
   beacon.defer = true;
