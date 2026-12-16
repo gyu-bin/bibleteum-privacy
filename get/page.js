@@ -1,4 +1,5 @@
-// Download page v3. Store links, invitation mode, referral and family invite links and today's mark on the week. No scroll-driven animation.
+// Download page v4 (2026-12-17). Store links, invitation mode, referral and family invite links, the lock band demo,
+// the feature tabs and today's mark on the week. No scroll-driven animation.
 (function () {
   var ua = navigator.userAgent || "";
   var android = /Android/.test(ua);
@@ -64,9 +65,9 @@
   var invite = /^#join=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.([A-HJ-NP-Z2-9]{6})$/i.exec(location.hash);
   if (src === "group_invite" || location.hash.indexOf("#join=") === 0) {
     document.body.classList.add("invite");
-    document.querySelectorAll(".hero-phone, .why, .steps-section, .contents, .compare, .together, .closing").forEach(function (el) { el.hidden = true; });
+    document.querySelectorAll(".stage, .band, .why, .steps-section, .features-section, .contents, .compare, .together, .closing").forEach(function (el) { el.hidden = true; });
     document.getElementById("title").textContent = t("바이블틈 모임 초대");
-    document.querySelector(".intro .lead").textContent = invite
+    document.querySelector(".hero-copy .lead").textContent = invite
       ? t("초대를 열면 코드가 채워져요. 모임에 들어갈지 앱에서 선택할 수 있어요.")
       : t("초대 링크를 다시 확인하거나 받은 코드를 앱에서 입력해 주세요.");
     var open = document.getElementById("open");
@@ -86,7 +87,7 @@
   var referral = /^#ref=([A-HJ-NP-Z2-9]{6})$/i.exec(location.hash);
   if (src === "referral" || location.hash.indexOf("#ref=") === 0) {
     document.body.classList.add("invite");
-    document.querySelectorAll(".hero, .why, .steps-section, .contents, .compare, .together, .closing").forEach(function (el) { el.hidden = true; });
+    document.querySelectorAll(".hero, .why, .steps-section, .features-section, .contents, .compare, .together, .closing").forEach(function (el) { el.hidden = true; });
     document.querySelector(".top .top-cta").hidden = true;
     var page = document.getElementById("referral");
     page.hidden = false;
@@ -113,7 +114,7 @@
   var family = /^#family=([A-HJ-NP-Z2-9]{8})$/i.exec(location.hash);
   if (src === "family" || location.hash.indexOf("#family=") === 0) {
     document.body.classList.add("invite");
-    document.querySelectorAll(".hero, .why, .steps-section, .contents, .compare, .together, .closing").forEach(function (el) { el.hidden = true; });
+    document.querySelectorAll(".hero, .why, .steps-section, .features-section, .contents, .compare, .together, .closing").forEach(function (el) { el.hidden = true; });
     document.querySelector(".top .top-cta").hidden = true;
     document.getElementById("family").hidden = false;
     if (!family) {
@@ -149,130 +150,49 @@
   translatePage();
 
   var weekDays = document.querySelectorAll(".week li");
-  var today = weekDays[new Date().getDay()];
-  today.classList.add("today");
+  weekDays[new Date().getDay()].classList.add("today");
 
-  // The hero phone plays the day: home → the lock → reading → opened again. Taps on the phone or the labels jump;
-  // the pause button stops it. It waits while the page is hidden or the phone is off screen. With reduced motion
-  // the screens still change, as a plain fade, but nothing slides, tilts or floats (2026-12-02 사용자 "폰으로 보면 안움직이네").
-  var stage = document.querySelector("[data-tilt]");
-  if (!stage) return;
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var order = ["home", "shield", "read", "done"];
-  var hold = [2600, 2600, 3800, 3000];
-  var layers = {};
-  stage.querySelectorAll("[data-screen]").forEach(function (el) { layers[el.getAttribute("data-screen")] = el; });
-  var dotsButtons = Array.prototype.slice.call(document.querySelectorAll("[data-go]"));
-  var pauseButton = document.querySelector("[data-pause]");
-  var verses = stage.querySelector("[data-verses]");
-  var progress = stage.querySelector("[data-progress]");
-  var finish = stage.querySelector("[data-finish]");
-  var index = 0, timer = null, pressTimer = null, paused = false, visible = true;
+  // App screens are simulator captures in Korean. A language gets its own folder once its captures exist.
+  var shots = { ko: "app-ko" }[lang] || "app-ko";
+  var shot = function (name) { return shots + "/" + name + ".jpg"; };
+  document.querySelectorAll("img[data-shot]").forEach(function (img) { img.src = shot(img.getAttribute("data-shot")); });
 
-  function press(name) {
-    var button = stage.querySelector('[data-press="' + name + '"]');
-    if (!button || reduce.matches) return;
-    button.classList.add("pressing");
-    setTimeout(function () { button.classList.remove("pressing"); }, 420);
+  // The band acts out the app's one loop: locked → read → open. The phone shows the home screen, then reading
+  // finished; 틈이 hops when it changes.
+  var band = document.getElementById("band"), bandButton = document.getElementById("band-btn"), peek = document.getElementById("peek");
+  var bandTitle = document.getElementById("band-title"), bandSub = document.getElementById("band-sub"), heroScreen = document.getElementById("hero-screen");
+  new Image().src = shot("done");
+  bandButton.addEventListener("click", function () {
+    var open = !band.classList.contains("open");
+    band.classList.toggle("open", open);
+    bandTitle.textContent = t(open ? "잠긴 앱이 열렸어요" : "인스타그램과 유튜브가 잠겨 있어요");
+    bandSub.textContent = t(open ? "오늘 읽은 말씀은 이번 주 칸에 채워졌어요" : "오늘 말씀을 읽으면 다시 열려요");
+    bandButton.textContent = t(open ? "다시 잠그기" : "말씀 읽고 열어 보기");
+    heroScreen.src = shot(open ? "done" : "home");
+    peek.classList.remove("hop"); void peek.offsetWidth; peek.classList.add("hop");
+  });
+
+  // Feature tabs: the phone shows the picked screen; on phones the picked one's line shows above it.
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".feature-list [role=tab]"));
+  var featureScreen = document.getElementById("feature-screen"), aiMock = document.getElementById("ai-mock"), caption = document.getElementById("feature-caption");
+  function pickTab(tab, focus) {
+    tabs.forEach(function (other) { other.setAttribute("aria-selected", String(other === tab)); other.tabIndex = other === tab ? 0 : -1; });
+    var name = tab.getAttribute("data-screen"), ai = name === "ai";
+    aiMock.hidden = !ai;
+    featureScreen.hidden = ai;
+    if (!ai) featureScreen.src = shot(name);
+    caption.textContent = tab.querySelector("span").textContent;
+    if (focus) tab.focus();
   }
-
-  function resetReading() {
-    verses.style.transition = "none";
-    verses.style.transform = "translateY(0)";
-    progress.style.transition = "none";
-    progress.style.width = "0%";
-    finish.classList.add("off");
-  }
-
-  function playReading() {
-    var box = verses.parentElement;
-    var travel = Math.max(0, verses.scrollHeight - box.clientHeight);
-    void verses.offsetHeight;
-    var ms = hold[2] - 900;
-    verses.style.transition = "transform " + ms + "ms cubic-bezier(.45, 0, .55, 1)";
-    verses.style.transform = "translateY(" + (-travel) + "px)";
-    progress.style.transition = "width " + ms + "ms linear";
-    progress.style.width = "100%";
-    setTimeout(function () { if (order[index] === "read") finish.classList.remove("off"); }, ms);
-  }
-
-  function show(next) {
-    var previous = order[index];
-    index = (next + order.length) % order.length;
-    var name = order[index];
-    Object.keys(layers).forEach(function (key) {
-      var el = layers[key];
-      el.classList.toggle("on", key === name);
-      el.classList.toggle("leave", key === previous && key !== name);
+  tabs.forEach(function (tab, i) {
+    if (tab.getAttribute("data-screen") !== "ai") new Image().src = shot(tab.getAttribute("data-screen"));
+    tab.addEventListener("click", function () { pickTab(tab); });
+    tab.addEventListener("keydown", function (e) {
+      var step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      pickTab(tabs[(i + step + tabs.length) % tabs.length], true);
     });
-    setTimeout(function () { layers[previous] && layers[previous].classList.remove("leave"); }, 560);
-    dotsButtons.forEach(function (b, i) { b.setAttribute("aria-pressed", i === index ? "true" : "false"); });
-    if (name === "read") { resetReading(); if (!reduce.matches) setTimeout(playReading, 60); else { finish.classList.remove("off"); progress.style.width = "100%"; } }
-    schedule();
-  }
-
-  function schedule() {
-    clearTimeout(timer); clearTimeout(pressTimer);
-    if (paused || !visible || document.hidden) return;
-    var name = order[index];
-    // Press the button that leads on, just before moving.
-    if (name !== "done") pressTimer = setTimeout(function () { press(name); }, hold[index] - 450);
-    timer = setTimeout(function () { show(index + 1); }, hold[index]);
-  }
-
-  function setPaused(value) {
-    paused = value;
-    pauseButton.setAttribute("aria-pressed", value ? "true" : "false");
-    pauseButton.setAttribute("aria-label", value ? t("자동 넘김 다시 시작") : t("자동 넘김 멈추기"));
-    schedule();
-  }
-
-  dotsButtons.forEach(function (b) { b.addEventListener("click", function () { show(Number(b.getAttribute("data-go"))); }); });
-  pauseButton.addEventListener("click", function () { setPaused(!paused); });
-  stage.addEventListener("click", function () { show(index + 1); });
-  document.addEventListener("visibilitychange", schedule);
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; schedule(); }, { threshold: .15 }).observe(stage);
-  }
-
-  // 3D: the phone leans toward a mouse; on touch it follows a finger drag on the phone.
-  var phone = stage.querySelector(".phone");
-  function tilt(x, y) {
-    var r = stage.getBoundingClientRect();
-    var dx = Math.max(-1, Math.min(1, (x - (r.left + r.width / 2)) / (r.width / 1.2)));
-    var dy = Math.max(-1, Math.min(1, (y - (r.top + r.height / 2)) / (r.height / 1.2)));
-    phone.style.setProperty("--ry", (dx * 16).toFixed(2) + "deg");
-    phone.style.setProperty("--rx", (-dy * 12).toFixed(2) + "deg");
-    stage.style.setProperty("--ry", (dx * 16).toFixed(2) + "deg");
-    stage.style.setProperty("--rx", (-dy * 12).toFixed(2) + "deg");
-  }
-  function untilt() {
-    ["--rx", "--ry"].forEach(function (k) { phone.style.removeProperty(k); stage.style.removeProperty(k); });
-    stage.classList.remove("dragging");
-  }
-  if (!reduce.matches) {
-    var hero = document.querySelector(".hero");
-    hero.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") tilt(e.clientX, e.clientY); });
-    hero.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") untilt(); });
-    stage.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") { stage.classList.add("dragging"); tilt(e.clientX, e.clientY); } });
-    stage.addEventListener("pointermove", function (e) { if (e.pointerType !== "mouse" && stage.classList.contains("dragging")) tilt(e.clientX, e.clientY); });
-    ["pointerup", "pointercancel"].forEach(function (t) { stage.addEventListener(t, function (e) { if (e.pointerType !== "mouse") untilt(); }); });
-    if (window.matchMedia("(hover: none)").matches) {
-      var scrollTicking = false;
-      var lean = function () {
-        scrollTicking = false;
-        if (stage.classList.contains("dragging")) return;
-        var r = stage.getBoundingClientRect();
-        var p = Math.max(-1, Math.min(1, ((r.top + r.height / 2) - window.innerHeight / 2) / (window.innerHeight / 2)));
-        phone.style.setProperty("--ry", (p * -14).toFixed(2) + "deg");
-        phone.style.setProperty("--rx", (p * 10).toFixed(2) + "deg");
-        stage.style.setProperty("--ry", (p * -14).toFixed(2) + "deg");
-        stage.style.setProperty("--rx", (p * 10).toFixed(2) + "deg");
-      };
-      window.addEventListener("scroll", function () { if (!scrollTicking) { scrollTicking = true; requestAnimationFrame(lean); } }, { passive: true });
-      lean();
-    }
-  }
-
-  show(0);
+  });
+  pickTab(tabs[0]);
 })();
