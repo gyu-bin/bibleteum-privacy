@@ -86,6 +86,20 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-o
 .home-week li.done::after { border-color: transparent; background: var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C43852' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4L18 8.5'/%3E%3C/svg%3E") center / 60% no-repeat; }
 .home-week li.today { color: var(--ink); font-weight: 700; }
 .home-week li.today::after { border: 1.5px solid var(--red); }
+/* 2026-12-17 바이블틈 앱 홈에 맞춤(PD-622·619·617): 인사 오른쪽 틈이가 카드 위에 서고, 잠금 띠에 화살표, 이번 주 줄에 불·달란트. */
+.home-mast { position: relative; display: flex; align-items: flex-end; min-height: 3.4em; margin-top: .7em; }
+.home-mast .home-greet { margin-top: 0; padding-right: 4.4em; }
+.home-teumi { position: absolute; z-index: 2; right: .4em; bottom: -1.15em; height: 4.4em; }
+.home-kicker { display: flex; align-items: center; justify-content: space-between; padding-bottom: .65em; margin-bottom: .55em; border-bottom: 1px solid var(--line); }
+.home-kicker svg { width: 1.35em; height: 1.35em; fill: none; stroke: var(--muted); stroke-width: 1.8; }
+.home-lock svg.chev { width: .95em; height: .95em; margin-left: auto; stroke-width: 2.2; }
+.home-week-head { display: flex; align-items: center; gap: .55em; margin-top: 1.2em; }
+.home-week-head .home-week-label { margin: 0 auto 0 0; }
+.home-streak, .home-coin { display: flex; flex: none; align-items: center; gap: .15em; color: var(--muted); font-size: .76em; white-space: nowrap; }
+.home-week-head .home-week-label { line-height: 1.3; min-width: 0; }
+.home-streak img, .home-coin img { width: 1.35em; height: 1.35em; }
+.home-streak b { color: var(--ink); font-size: 1.3em; font-weight: 600; }
+.home-coin b { color: var(--ink); font-size: 1.15em; font-weight: 700; }
 
 .tabbar { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(3, 1fr); padding: .7em 0 1.5em; border-top: 1px solid var(--line); background: #fff; }
 .tabbar span { display: grid; justify-items: center; gap: .25em; color: var(--muted); font-size: .66em; }
