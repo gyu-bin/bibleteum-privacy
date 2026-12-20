@@ -178,6 +178,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-o
 .facts dt { font-weight: 700; }
 .facts dd { color: var(--muted); }
 .mail { display: inline-flex; align-items: center; min-height: 52px; margin-top: 28px; padding: 0 22px; border-radius: 12px; border: 1px solid var(--control); background: var(--paper); font-weight: 700; text-decoration: none; transition: transform 160ms var(--ease-out), border-color 160ms; }
+.mail.quote { background: var(--red); border-color: var(--red); color: white; margin-right: 4px; }
+.mail.quote + .mail { margin-top: 10px; }
 .card > div > .mail-note { margin-top: 10px; font-size: .9rem; }
 
 /* Closing */
