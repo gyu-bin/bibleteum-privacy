@@ -42,14 +42,17 @@ function copyPage(button){
  navigator.clipboard?.writeText('https://bibleteum.com/start/?src='+encodeURIComponent(source)).then(()=>{button.textContent='주소를 복사했어요'},()=>{button.textContent='bibleteum.com/start'})
 }
 function kakaoSdk(state){
- const fallback=()=>{location.href=startUrl('kakao')}
- const run=()=>{try{if(!Kakao.isInitialized())Kakao.init(kakaoKey);Kakao.Auth.authorize({redirectUri:api+'return',state,throughTalk:true})}catch{fallback()}}
- if(window.Kakao)return run()
+ // iPhone blocks opening KakaoTalk without a tap, so the SDK loads first and the person taps to open it.
+ const web=()=>{location.href=startUrl('kakao')}
+ const open=()=>{try{if(!Kakao.isInitialized())Kakao.init(kakaoKey);Kakao.Auth.authorize({redirectUri:api+'return',state,throughTalk:true})}catch{web()}}
+ const show=()=>box('<h2>카카오톡에서 확인해 주세요</h2><p>아래 버튼을 누르면 카카오톡이 열려요.<br>동의하면 바로 예약이 끝나요.</p><button class="action provider kakao" type="button" id="kakao-open">카카오톡으로 계속하기</button><button class="skip" type="button" id="kakao-web">카카오 계정으로 로그인하기</button>')
+ const ready=()=>{show();document.getElementById('kakao-open').onclick=open;document.getElementById('kakao-web').onclick=web}
+ if(window.Kakao)return ready()
  const script=document.createElement('script')
  script.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js'
  script.integrity='sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj'
  script.crossOrigin='anonymous'
- script.onload=run;script.onerror=fallback
+ script.onload=ready;script.onerror=web
  document.head.append(script)
 }
 function retry(){box('<h2>예약을 확인하지 못했어요</h2><p>같은 계정으로 다시 시도해 주세요.<br>중복으로 접수되지 않아요.</p><button class="cta" onclick="login()">다시 확인하기</button>')}
