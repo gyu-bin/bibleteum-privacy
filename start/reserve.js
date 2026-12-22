@@ -65,7 +65,17 @@ function kakaoPrepare(){
 }
 function kakaoTap(){
  if(!kakaoState||Date.now()-kakaoAt>540000||!window.Kakao)return true
- try{Kakao.Auth.authorize({redirectUri:api+'return',state:kakaoState,throughTalk:true});return false}catch{return true}
+ try{Kakao.Auth.authorize({redirectUri:api+'return',state:kakaoState,throughTalk:true});kakaoWatch();return false}catch{return true}
+}
+// Some in-app browsers (Discord …) pause the page while KakaoTalk is open, so the SDK never sees the consent.
+// If the person comes back and the page is still here, one more tap finishes it (KakaoTalk returns at once).
+function kakaoWatch(){
+ const back=()=>{
+  if(document.visibilityState!=='visible')return
+  document.removeEventListener('visibilitychange',back)
+  setTimeout(()=>box('<h2>카카오톡에서 동의하셨나요?</h2><p>아래 버튼을 한 번 더 누르면 예약이 끝나요.</p><a class="action provider kakao" href="'+startUrl('kakao').replace(/&/g,'&amp;')+'" onclick="return kakaoTap()">예약 마무리하기</a><button class="skip" type="button" onclick="login()">처음으로</button>'),2500)
+ }
+ setTimeout(()=>document.addEventListener('visibilitychange',back),500)
 }
 // Pages cached before the one-tap change come back with ?kakao=<state>: show a button, as iPhone opens apps only from a tap.
 function kakaoSdk(state){
