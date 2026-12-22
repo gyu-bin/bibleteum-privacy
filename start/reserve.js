@@ -67,11 +67,11 @@ function kakaoTap(){
  if(!kakaoState||Date.now()-kakaoAt>540000||!window.Kakao)return true
  try{Kakao.Auth.authorize({redirectUri:api+'return',state:kakaoState,throughTalk:true});kakaoWait();return false}catch{return true}
 }
-// Some in-app browsers (Discord …) stop the page while KakaoTalk is open and don't wake it on return, so the SDK never
-// sees the consent. The page says what to do at once: after 확인 in KakaoTalk, come back and tap once more (it finishes
-// at once). Safari moves on by itself before anyone reads this.
+// Some in-app browsers (Discord …) stop the page while KakaoTalk is open and never finish the KakaoTalk sign-in, and
+// tapping KakaoTalk again only loops (2026-12-22). So the page says at once what still works there: the Kakao account
+// sign-in inside this browser (finishes here) or opening the page in Safari/Chrome. Safari moves on by itself.
 function kakaoWait(){
- box('<h2>카카오톡에서 확인을 눌러 주세요</h2><p>확인을 누른 뒤 이 화면으로 돌아왔는데<br>그대로라면 아래 버튼을 눌러 주세요.</p><a class="action provider kakao" href="'+startUrl('kakao').replace(/&/g,'&amp;')+'" onclick="return kakaoTap()">예약 마무리하기</a><button class="skip" type="button" onclick="login()">처음으로</button>')
+ box('<h2>카카오톡에서 확인을 눌러 주세요</h2><p>확인 후 이 화면으로 돌아왔는데 그대로라면<br>이 브라우저에서는 카카오톡 로그인이 끝나지 않아요.<br>아래 방법 중 하나로 예약해 주세요.</p><a class="action provider kakao" href="'+startUrl('kakao').replace(/&/g,'&amp;')+'">카카오 계정으로 로그인하기</a><button class="action" type="button" onclick="copyPage(this)">페이지 주소 복사하기</button><small class="login-help">주소를 복사해 Safari나 Chrome에서 열면<br>카카오톡으로 한 번에 예약돼요.</small><button class="skip" type="button" onclick="login()">처음으로</button>')
 }
 // Pages cached before the one-tap change come back with ?kakao=<state>: show a button, as iPhone opens apps only from a tap.
 function kakaoSdk(state){
