@@ -6,7 +6,7 @@ let config
 const ua=navigator.userAgent,inApp=/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Barcelona|Threads|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua)
 const android=/Android/i.test(ua),mobile=android||/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
 // On a phone (outside KakaoTalk, whose own browser is already signed in) Kakao goes through the SDK so KakaoTalk opens for one-tap sign-in.
-const kakaoKey='f4d40a9e089f12d1df706ba95087cb47',kakaoTalk=mobile&&!inApp // KakaoTalk-app sign-in; the SDK polls kauth.kakao.com, which the page CSP blocked until 2026-12-22. Detected in-app browsers (Instagram …) keep the in-browser Kakao sign-in that works there
+const kakaoKey='f4d40a9e089f12d1df706ba95087cb47',kakaoTalk=mobile&&!/KAKAOTALK/i.test(ua) // KakaoTalk-app sign-in everywhere on phones except inside KakaoTalk (already signed in there). Instagram/Threads browsers have no Kakao session, so the in-browser page asked for ID/PW (2026-12-22). iCloud Private Relay in Safari makes Kakao refuse it (error 700)
 const startUrl=(key,extra='')=>api+'start?provider='+key+'&src='+encodeURIComponent(source)+extra
 function box(html){
   content.innerHTML=html
