@@ -550,13 +550,3 @@ footer a{display:flex;align-items:center;min-height:44px}
  #desc{margin-top:4px;font-size:13px;min-height:2.8em}
  .tour-foot>*{padding:5px 0}
 }
-/* 2026-12-22 in-app browsers: warn before the tap, and point at the app's ··· menu (top right) */
-#content .inapp-note{background:#fff3da;color:#6b4a05;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;text-wrap:pretty}
-.action.provider.blocked{opacity:.55}
-dialog#escape{width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding:12px 20px calc(24px + env(safe-area-inset-bottom));background:#111319f2;color:#fff;text-align:right}
-dialog#escape svg{width:64px;height:64px;margin-right:2px}
-dialog#escape h2{font-size:22px;line-height:1.5;margin:8px 0 0}
-dialog#escape p{color:#d5d8e0;margin:10px 0 0;line-height:1.6}
-dialog#escape button{display:block;margin:12px auto 0;width:min(320px,100%);padding:14px;border-radius:14px;font:inherit;font-weight:650;cursor:pointer;text-align:center}
-dialog#escape .copy{margin-top:56px;background:none;border:1px solid #9aa0ad;color:#fff}
-dialog#escape .back{background:none;border:0;color:#d5d8e0}
