@@ -4,14 +4,14 @@ const panels = [...tour.querySelectorAll('.screen')]
 const tabs = [...tour.querySelectorAll('[data-scene]')]
 const starts = [0, 2, 3, 7]
 const steps = [
-  '내가 선택한 시간에, 내가 선택한 앱을 잠가요.',
-  '습관적으로 앱을 켜다가도, 말씀 읽을 시간에는 성경을 읽게 도와줘요!\n말씀 시작하기를 눌러 보세요.',
-  '오늘 읽을 분량을 마치면 잠금이 풀려요.',
-  '이제 열려던 앱을 쓸 수 있어요. 며칠째 읽었는지 볼까요?',
-  '어제에 이어 오늘도 읽었어요. 오늘의 달란트를 받아 보세요.',
-  '말씀 한 장을 읽고 2달란트를 받았어요.',
-  '읽은 날을 달력에서 확인하고 달란트샵으로 가 보세요.',
-  '모은 달란트로 틈이에게 마음에 드는 모자를 씌워 보세요.'
+  t('내가 선택한 시간에, 내가 선택한 앱을 잠가요.','Lock the apps you choose, at the time you choose.'),
+  t('습관적으로 앱을 켜다가도, 말씀 읽을 시간에는 성경을 읽게 도와줘요!\n말씀 시작하기를 눌러 보세요.','When you reach for an app out of habit, it nudges you to read first!\nTap Start reading.'),
+  t('오늘 읽을 분량을 마치면 잠금이 풀려요.','Finish today’s portion and the lock opens.'),
+  t('이제 열려던 앱을 쓸 수 있어요. 며칠째 읽었는지 볼까요?','Now you can use your app. How many days in a row?'),
+  t('어제에 이어 오늘도 읽었어요. 오늘의 달란트를 받아 보세요.','You read again today. Collect today’s talents.'),
+  t('말씀 한 장을 읽고 2달란트를 받았어요.','One chapter, 2 talents.'),
+  t('읽은 날을 달력에서 확인하고 달란트샵으로 가 보세요.','See your reading days on the calendar, then visit the Talent Shop.'),
+  t('모은 달란트로 틈이에게 마음에 드는 모자를 씌워 보세요.','Spend your talents on a hat for Teumi.')
 ]
 let frame = 0, scene = 0, explored = false
 const motionOff = matchMedia('(prefers-reduced-motion: reduce)')
@@ -36,10 +36,10 @@ function switchScene(dir) {
 }
 function tryHat(btn) {
   const name=btn.getAttribute('aria-label')
-  hat.setAttribute('aria-label',name+' 착용 모습')
+  hat.setAttribute('aria-label',t(name+' 착용 모습','Teumi wearing: '+name))
   hat.className=btn.dataset.hat
   tour.querySelectorAll('[data-hat]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
-  wear.textContent='착용하기'
+  wear.textContent=t('착용하기','Wear it')
   if (!motionOff.matches) hat.animate([{translate:'0 -30%',opacity:.2},{translate:'0 0',opacity:1}],{duration:330})
 }
 tour.addEventListener('click', e=>{
@@ -56,7 +56,7 @@ tour.addEventListener('click', e=>{
     return
   }
   if (b.dataset.action==='wear') {
-    wear.textContent=tour.querySelector('[data-hat][aria-pressed=true]').getAttribute('aria-label')+' 착용 완료 ✓'
+    wear.textContent=tour.querySelector('[data-hat][aria-pressed=true]').getAttribute('aria-label')+t(' 착용 완료 ✓',' on ✓')
     if (!motionOff.matches) hat.parentNode.animate([{scale:1},{scale:1.12},{scale:1}],{duration:450})
     return
   }
@@ -98,10 +98,10 @@ function cueTour() {
 }
 showFrame(0,false)
 const modes=[...document.querySelectorAll('.modes button')]
-const words=['나는 시편, 친구는 요한복음.','각자 오늘 분량을 읽고 서로 응원을 보내요.']
+const words=t(['나는 시편, 친구는 요한복음.','각자 오늘 분량을 읽고 서로 응원을 보내요.'],['You read Psalms, your friend reads John.','Each finishes today’s portion and cheers the other on.'])
 modes.forEach((btn,i)=>btn.onclick=()=>{
   modes.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
   document.querySelectorAll('.group-preview img').forEach((img,j)=>{img.hidden=i!==j})
-  const copy=i?['친구, 가족, 교회 소그룹과 같은 읽기표로 시작해요.','같은 본문을 읽고 서로의 진도를 확인해요.']:words
+  const copy=i?t(['친구, 가족, 교회 소그룹과 같은 읽기표로 시작해요.','같은 본문을 읽고 서로의 진도를 확인해요.'],['Start one plan with friends, family or your church group.','Read the same passage and see each other’s progress.']):words
   document.querySelector('#mode-text').replaceChildren(copy[0],document.createElement('br'),copy[1])
 })

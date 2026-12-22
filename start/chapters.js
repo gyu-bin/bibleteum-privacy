@@ -52,7 +52,7 @@ let card
 function openShare(){
   sendDialog.showModal()
   sendDialog.querySelector('[data-send=more]').hidden=!navigator.share
-  shareStatus.textContent=navigator.share?'공유 메뉴에서 원하는 앱을 선택해 주세요.':'링크를 복사하거나 이미지를 저장해 친구에게 보내세요.'
+  shareStatus.textContent=navigator.share?t('공유 메뉴에서 원하는 앱을 선택해 주세요.','Choose an app from the share menu.'):t('링크를 복사하거나 이미지를 저장해 친구에게 보내세요.','Copy the link or save the image and send it to a friend.')
   if(!card && navigator.canShare){
     fetch('new-year-2027.jpg').then(r=>r.ok?r.blob():null).then(blob=>{
       if(blob?.type==='image/jpeg')card=new File([blob],'bibleteum-2027.jpg',{type:blob.type})
@@ -65,7 +65,7 @@ async function copyInvite(message){
     await navigator.clipboard.writeText(inviteUrl)
     shareStatus.textContent=message
   }catch{
-    prompt('링크를 복사해 주세요.',inviteUrl)
+    prompt(t('링크를 복사해 주세요.','Copy this link.'),inviteUrl)
   }
 }
 sendDialog.querySelector('.send-actions').addEventListener('click',sendInvite)
@@ -73,15 +73,15 @@ sendDialog.querySelector('[data-send=more]').onclick=sendInvite
 async function sendInvite(event){
   const action=event.target.closest('[data-send]')?.dataset.send
   if(!action)return
-  if(action==='copy')return copyInvite('사전예약 링크를 복사했어요.')
+  if(action==='copy')return copyInvite(t('사전예약 링크를 복사했어요.','Pre-registration link copied.'))
   const instagram=action==='instagram'
-  const app=instagram?'인스타그램':action==='kakao'?'카카오톡':'원하는 앱'
-  const fallback='링크를 복사했어요. '+app+'에 붙여 넣어 주세요.'
+  const app=instagram?t('인스타그램','Instagram'):action==='kakao'?t('카카오톡','KakaoTalk'):t('원하는 앱','your app')
+  const fallback=t('링크를 복사했어요. '+app+'에 붙여 넣어 주세요.','Link copied. Paste it into '+app+'.')
   if(!navigator.share)return copyInvite(fallback)
   const withCard=instagram && card && navigator.canShare?.({files:[card]})
   try{
     await navigator.share(withCard?{files:[card],text:invitation.title+' '+inviteUrl}:invitation)
-    shareStatus.textContent=withCard?'스토리에 링크를 추가하려면 링크 복사를 눌러 주세요.':''
+    shareStatus.textContent=withCard?t('스토리에 링크를 추가하려면 링크 복사를 눌러 주세요.','To add the link to your story, tap Copy link.'):''
   }catch(error){
     if(error.name!=='AbortError')await copyInvite(fallback)
   }

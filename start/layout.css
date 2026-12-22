@@ -560,3 +560,13 @@ dialog#escape p{color:#d5d8e0;margin:10px 0 0;line-height:1.6}
 dialog#escape button{display:block;margin:12px auto 0;width:min(320px,100%);padding:14px;border-radius:14px;font:inherit;font-weight:650;cursor:pointer;text-align:center}
 dialog#escape .copy{margin-top:56px;background:none;border:1px solid #9aa0ad;color:#fff}
 dialog#escape .back{background:none;border:0;color:#d5d8e0}
+
+/* PD-1062: language switch beside the channel buttons. */
+.bar #lang{margin-left:auto;margin-right:8px;min-height:36px;padding:0 12px;border:1px solid rgba(36,36,43,.16);border-radius:999px;background:#fff;color:#24242b;font-family:inherit;font-size:14px;font-weight:600;line-height:1;cursor:pointer}
+/* English is longer than the Korean it replaces. */
+.bar .brand{flex:none}
+.bar{gap:12px}
+html[lang=en] #faq .closing{white-space:normal;max-width:calc(100% - 32px)}
+html[lang=en] #faq .social{flex-wrap:wrap}
+@media(max-width:1100px){html[lang=en] nav{gap:14px;font-size:14px}}
+@media(max-width:360px){.bar{gap:6px}.bar #lang{padding:0 8px;margin-right:2px;font-size:12px}.brand{font-size:19px}}
