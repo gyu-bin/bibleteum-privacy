@@ -6,7 +6,7 @@ let config
 const ua=navigator.userAgent,inApp=/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Barcelona|Threads|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua)
 const android=/Android/i.test(ua),mobile=android||/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
 // On a phone (outside KakaoTalk, whose own browser is already signed in) Kakao goes through the SDK so KakaoTalk opens for one-tap sign-in.
-const kakaoKey='f4d40a9e089f12d1df706ba95087cb47',kakaoTalk=mobile&&!/KAKAOTALK/i.test(ua)
+const kakaoKey='f4d40a9e089f12d1df706ba95087cb47',kakaoTalk=false // SDK KakaoTalk-app sign-in (mobile&&!KAKAOTALK) never came back to /return on real phones (Safari, Discord, Instagram, 2026-12-22 logs); off until it is verified on a device
 const startUrl=(key,extra='')=>api+'start?provider='+key+'&src='+encodeURIComponent(source)+extra
 function box(html){
   content.innerHTML=html
