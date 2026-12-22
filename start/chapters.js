@@ -6,6 +6,8 @@ function currentChapter() {
 }
 function markChapter() {
   const current = chapters[currentChapter()]
+  // The FAQ and closing actions share a tall section. Allow free scrolling to the footer.
+  document.documentElement.classList.toggle('at-faq', current?.id === 'faq')
   links.forEach(link => {
     if (current && link.hash === '#' + current.id) link.setAttribute('aria-current', 'location')
     else link.removeAttribute('aria-current')
@@ -20,7 +22,7 @@ new IntersectionObserver(([entry])=>{
 // Native snap on touch. Group wheel momentum into one turn, keeping tall chapters scrollable.
 let wheelTimer, moving = false, distance = 0
 addEventListener('wheel', event => {
-  if (modal.open || comparison.open || reduceMotion.matches || event.ctrlKey || event.shiftKey ||
+  if (modal.open || sendDialog.open || comparison.open || reduceMotion.matches || event.ctrlKey || event.shiftKey ||
       Math.abs(event.deltaX) >= Math.abs(event.deltaY) || !event.cancelable) return
   const i = currentChapter()
   if (i < 0) return
@@ -42,17 +44,46 @@ addEventListener('wheel', event => {
   next.scrollIntoView({block: direction > 0 ? 'start' : 'end'})
 }, {passive: false})
 
-const notice = document.querySelector('.notice')
-document.querySelector('.share').onclick = async () => {
-  const url = new URL(location.origin + location.pathname)
-  if (query.has('src')) url.searchParams.set('src', source)
-  try {
-    if (navigator.share) return await navigator.share({title:document.title, url:url.href})
-    await navigator.clipboard.writeText(url.href)
-    notice.textContent = '사전예약 링크를 복사했어요.'
-    setTimeout(() => { notice.textContent = '' }, 2400)
-  } catch (error) {
-    if (error.name !== 'AbortError') prompt('링크를 복사해 주세요.', url.href)
+const sendDialog=document.querySelector('#send-link')
+const shareStatus=sendDialog.querySelector('[role=status]')
+const inviteUrl='https://bibleteum.com/start/?src=friends'
+const invitation={title:document.querySelector('meta[property="og:title"]').content,url:inviteUrl}
+let card
+function openShare(){
+  sendDialog.showModal()
+  sendDialog.querySelector('[data-send=more]').hidden=!navigator.share
+  shareStatus.textContent=navigator.share?'공유 메뉴에서 원하는 앱을 선택해 주세요.':'링크를 복사하거나 이미지를 저장해 친구에게 보내세요.'
+  if(!card && navigator.canShare){
+    fetch('new-year-2027.jpg').then(r=>r.ok?r.blob():null).then(blob=>{
+      if(blob?.type==='image/jpeg')card=new File([blob],'bibleteum-2027.jpg',{type:blob.type})
+    }).catch(()=>{})
+  }
+}
+document.querySelector('.share').onclick=openShare
+async function copyInvite(message){
+  try{
+    await navigator.clipboard.writeText(inviteUrl)
+    shareStatus.textContent=message
+  }catch{
+    prompt('링크를 복사해 주세요.',inviteUrl)
+  }
+}
+sendDialog.querySelector('.send-actions').addEventListener('click',sendInvite)
+sendDialog.querySelector('[data-send=more]').onclick=sendInvite
+async function sendInvite(event){
+  const action=event.target.closest('[data-send]')?.dataset.send
+  if(!action)return
+  if(action==='copy')return copyInvite('사전예약 링크를 복사했어요.')
+  const instagram=action==='instagram'
+  const app=instagram?'인스타그램':action==='kakao'?'카카오톡':'원하는 앱'
+  const fallback='링크를 복사했어요. '+app+'에 붙여 넣어 주세요.'
+  if(!navigator.share)return copyInvite(fallback)
+  const withCard=instagram && card && navigator.canShare?.({files:[card]})
+  try{
+    await navigator.share(withCard?{files:[card],text:invitation.title+' '+inviteUrl}:invitation)
+    shareStatus.textContent=withCard?'스토리에 링크를 추가하려면 링크 복사를 눌러 주세요.':''
+  }catch(error){
+    if(error.name!=='AbortError')await copyInvite(fallback)
   }
 }
 
@@ -61,7 +92,7 @@ document.querySelector('.share').onclick = async () => {
 let swipe
 addEventListener('touchstart', e => {
   swipe = null
-  if (e.touches.length !== 1 || reduceMotion.matches || modal.open || comparison.open || moving) return
+  if (e.touches.length !== 1 || reduceMotion.matches || modal.open || sendDialog.open || comparison.open || moving) return
   const point = e.touches[0]
   if (point.clientX < 24 || point.clientX > innerWidth - 24) return
   const index = currentChapter()
@@ -80,7 +111,7 @@ addEventListener('touchmove', e => {
 }, {passive:false})
 addEventListener('touchcancel', () => { swipe = null })
 addEventListener('touchend', () => {
-  if (swipe && Math.abs(swipe.dy) >= 48 && !modal.open && !comparison.open) {
+  if (swipe && Math.abs(swipe.dy) >= 48 && !modal.open && !sendDialog.open && !comparison.open) {
     const next = chapters[swipe.index + Math.sign(swipe.dy)]
     if (chapters[swipe.index] === tour && swipe.dy > 0 && cueTour()) {swipe = null; return}
     next?.scrollIntoView({block:swipe.dy > 0 ? 'start' : 'end'})

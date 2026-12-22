@@ -2,6 +2,12 @@ const providers={kakao:'카카오',google:'Google',apple:'Apple'}
 const api='https://hwpatbgcutwjjgymfhiq.supabase.co/functions/v1/preorder-2027/'
 const query=new URLSearchParams(location.search),source=(query.get('src')||query.get('utm_source')||'direct').toLowerCase()
 let config
+// PD-1058: in-app browsers (Instagram, Threads, KakaoTalk …) block Google sign-in, so Google opens a guide there instead.
+const ua=navigator.userAgent,inApp=/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Barcelona|Threads|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua)
+const android=/Android/i.test(ua),mobile=android||/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+// On a phone (outside KakaoTalk, whose own browser is already signed in) Kakao goes through the SDK so KakaoTalk opens for one-tap sign-in.
+const kakaoKey='f4d40a9e089f12d1df706ba95087cb47',kakaoTalk=mobile&&!/KAKAOTALK/i.test(ua)
+const startUrl=(key,extra='')=>api+'start?provider='+key+'&src='+encodeURIComponent(source)+extra
 function box(html){
   content.innerHTML=html
   if(!modal.open)modal.showModal()
@@ -10,7 +16,7 @@ function login(){
  if(!config)return box('<h2>예약 연결을 확인하고 있어요</h2><p>잠시 후 다시 시도해 주세요.</p><button class="cta" onclick="location.reload()">새로고침</button>')
  if(config.closed)return box('<h2>사전예약이 끝났어요</h2><a class="action" href="https://bibleteum.com/get/">앱 다운로드</a>')
  if(!config.providers.length)return box('<img src="gift.webp" alt=""><h2>사전예약을 준비하고 있어요</h2><p>지금은 예약이 접수되지 않아요.<br>바이블틈 인스타그램에서 소식을 확인해 주세요.</p>'+insta)
- box('<h2>바이블틈 사전예약</h2><p>바이블틈에서 사용할 계정으로 로그인해 주세요.</p>'+Object.entries(providers).filter(([key])=>config.providers.includes(key)).map(([key,label])=>'<a class="action provider '+key+'" href="'+api+'start?provider='+key+'&amp;src='+encodeURIComponent(source)+'">'+label+'로 계속하기</a>').join('')+'<small class="reservation-info">전화번호는 받지 않아요.<br>예약 확인과 선물 지급을 위해 로그인 방식과<br>유입 경로, 예약 시각을 저장해요.<br>계정 식별값은 해시로 바꿔 저장해요.</small><small class="login-help">로그인이 안 되나요?<br>Safari나 Chrome에서 이 페이지를 열어 주세요.</small><a class="policy" target="_blank" rel="noopener" href="https://bibleteum.com/privacy/#preorder">개인정보처리방침</a>')
+ box('<h2>바이블틈 사전예약</h2><p>바이블틈에서 사용할 계정으로 로그인해 주세요.</p>'+Object.entries(providers).filter(([key])=>config.providers.includes(key)).map(([key,label])=>'<a class="action provider '+key+'" href="'+(key==='google'&&inApp?'#':startUrl(key,key==='kakao'&&kakaoTalk?'&talk=1':'')).replace(/&/g,'&amp;')+'"'+(key==='google'&&inApp?' onclick="return googleHelp()"':'')+'>'+label+'로 계속하기</a>').join('')+'<small class="reservation-info">전화번호는 받지 않아요.<br>예약 확인과 선물 지급을 위해 로그인 방식과<br>유입 경로, 예약 시각을 저장해요.<br>계정 식별값은 해시로 바꿔 저장해요.</small><small class="login-help">로그인이 안 되나요?<br>Safari나 Chrome에서 이 페이지를 열어 주세요.</small><a class="policy" target="_blank" rel="noopener" href="https://bibleteum.com/privacy/#preorder">개인정보처리방침</a>')
 }
 const insta='<a class="action insta" href="https://www.instagram.com/bible_teum/" rel="noopener noreferrer" target="_blank">인스타그램 팔로우하기 ↗</a>'
 function finish(receipt){
@@ -21,7 +27,30 @@ function finish(receipt){
  box('<div class="receipt"><img src="gift.webp" alt=""><h2>'+title+'</h2>'+
    '<p>1월 1일에 앱을 다운로드한 뒤<br><b>사전예약 때와 같은 '+name+' 계정</b>으로<br>로그인해 주세요.</p>'+
    '<hr><p>1월 1일에 앱이 출시되면 바로 알려드릴게요.<br>소식을 받을 채널을 하나 선택해 주세요.</p>'+
-   channel+insta+'<button class="skip" onclick="modal.close()">나중에 할게요</button><small>소식을 받지 않아도 사전예약 혜택은 그대로예요.</small></div>')
+   channel+insta+'<button class="invite" onclick="openShare()">함께 성경 읽을 친구들에게 공유하기</button></div>')
+}
+function googleHelp(){
+ const page='https://bibleteum.com/start/?src='+encodeURIComponent(source)
+ const open=/KAKAOTALK/i.test(ua)?'<a class="action" href="kakaotalk://web/openExternal?url='+encodeURIComponent(page)+'">기본 브라우저에서 열기</a>'
+  :android?'<a class="action" href="intent://bibleteum.com/start/?src='+encodeURIComponent(source)+'#Intent;scheme=https;package=com.android.chrome;end">Chrome에서 열기</a>'
+  :'<p>오른쪽 위 <b>···</b> 메뉴에서 <b>외부 브라우저에서 열기</b>(또는 Safari로 열기)를 눌러 주세요.</p>'
+ box('<h2>Google 로그인은 이 앱 안에서 열리지 않아요</h2><p>Google이 인스타그램·카카오톡 같은 앱 안 브라우저에서는 로그인을 막고 있어요.<br>Safari나 Chrome에서 이 페이지를 열거나 다른 계정으로 예약해 주세요.</p>'+open+
+  '<button class="action" type="button" onclick="copyPage(this)">페이지 주소 복사하기</button><button class="skip" type="button" onclick="login()">다른 계정으로 예약하기</button>')
+ return false
+}
+function copyPage(button){
+ navigator.clipboard?.writeText('https://bibleteum.com/start/?src='+encodeURIComponent(source)).then(()=>{button.textContent='주소를 복사했어요'},()=>{button.textContent='bibleteum.com/start'})
+}
+function kakaoSdk(state){
+ const fallback=()=>{location.href=startUrl('kakao')}
+ const run=()=>{try{if(!Kakao.isInitialized())Kakao.init(kakaoKey);Kakao.Auth.authorize({redirectUri:api+'return',state,throughTalk:true})}catch{fallback()}}
+ if(window.Kakao)return run()
+ const script=document.createElement('script')
+ script.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js'
+ script.integrity='sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj'
+ script.crossOrigin='anonymous'
+ script.onload=run;script.onerror=fallback
+ document.head.append(script)
 }
 function retry(){box('<h2>예약을 확인하지 못했어요</h2><p>같은 계정으로 다시 시도해 주세요.<br>중복으로 접수되지 않아요.</p><button class="cta" onclick="login()">다시 확인하기</button>')}
 async function init(){
@@ -34,6 +63,7 @@ async function init(){
  if(obj.closed||!obj.providers.length){
  document.querySelectorAll('main .cta').forEach(el=>{el.textContent=obj.closed?'앱 다운로드 안내':'출시 소식 보기';el.nextElementSibling.textContent=obj.closed?'사전예약이 종료되었어요.':'사전예약은 곧 시작해요.'})
  }
+ if(/^[0-9a-f-]{36}$/.test(query.get('kakao')||'')){history.replaceState(null,'',location.pathname);return kakaoSdk(query.get('kakao'))}
  if(query.has('reserved')||query.has('error')){
  history.replaceState(null,'',location.pathname)
  if(query.has('reserved'))finish({provider:query.get('p'),result:query.get('r')})
