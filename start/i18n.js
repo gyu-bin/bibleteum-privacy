@@ -9,7 +9,7 @@ const EN=(pickedLang||(/^ko\b/i.test(navigator.language||'ko')?'ko':'en'))==='en
 const t=(ko,en)=>EN?en:ko
 if(EN){
   document.documentElement.lang='en'
-  document.title='Bibleteum · New Year pre-registration'
+  document.title='Bible Margin · New Year pre-registration'
   document.querySelector('meta[property="og:title"]').content='In 2027, Scripture before other apps!'
   for(const el of document.querySelectorAll('[data-en]'))el.innerHTML=el.dataset.en
   for(const [data,attr] of [['enAlt','alt'],['enAria','aria-label'],['enTitle','title']])
