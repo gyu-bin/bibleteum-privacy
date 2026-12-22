@@ -34,7 +34,7 @@ function googleHelp(){
  const page='https://bibleteum.com/start/?src='+encodeURIComponent(source)
  const open=/KAKAOTALK/i.test(ua)?'<a class="action" href="kakaotalk://web/openExternal?url='+encodeURIComponent(page)+'">기본 브라우저에서 열기</a>'
   :android?'<a class="action" href="intent://bibleteum.com/start/?src='+encodeURIComponent(source)+'#Intent;scheme=https;package=com.android.chrome;end">Chrome에서 열기</a>'
-  :'<a class="action" href="x-safari-'+page+'">Safari에서 열기</a><p>안 열리면 오른쪽 위 <b>···</b> 메뉴에서 <b>외부 브라우저에서 열기</b>(또는 Safari로 열기)를 눌러 주세요.</p>' // iOS 17+ opens Safari from x-safari-https:// (2026-12-22, Threads)
+  :'<p>오른쪽 위 <b>···</b> 메뉴에서 <b>외부 브라우저에서 열기</b>(또는 Safari로 열기)를 눌러 주세요.</p>' // x-safari-https:// did nothing in Threads (2026-12-22), so iPhone gets the menu guide only
  box('<h2>Google 로그인은 이 앱 안에서 열리지 않아요</h2><p>Google이 인스타그램·카카오톡 같은 앱 안 브라우저에서는 로그인을 막고 있어요.<br>Safari나 Chrome에서 이 페이지를 열거나 다른 계정으로 예약해 주세요.</p>'+open+
   '<button class="action" type="button" onclick="copyPage(this)">페이지 주소 복사하기</button><button class="skip" type="button" onclick="login()">다른 계정으로 예약하기</button>')
  return false
