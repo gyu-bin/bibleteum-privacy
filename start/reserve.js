@@ -16,7 +16,8 @@ function login(){
  if(!config)return box('<h2>예약 연결을 확인하고 있어요</h2><p>잠시 후 다시 시도해 주세요.</p><button class="cta" onclick="location.reload()">새로고침</button>')
  if(config.closed)return box('<h2>사전예약이 끝났어요</h2><a class="action" href="https://bibleteum.com/get/">앱 다운로드</a>')
  if(!config.providers.length)return box('<img src="gift.webp" alt=""><h2>사전예약을 준비하고 있어요</h2><p>지금은 예약이 접수되지 않아요.<br>바이블틈 인스타그램에서 소식을 확인해 주세요.</p>'+insta)
- box('<h2>바이블틈 사전예약</h2><p>바이블틈에서 사용할 계정으로 로그인해 주세요.</p>'+Object.entries(providers).filter(([key])=>config.providers.includes(key)).map(([key,label])=>'<a class="action provider '+key+'" href="'+(key==='google'&&inApp?'#':startUrl(key,key==='kakao'&&kakaoTalk?'&talk=1':'')).replace(/&/g,'&amp;')+'"'+(key==='google'&&inApp?' onclick="return googleHelp()"':'')+'>'+label+'로 계속하기</a>').join('')+'<small class="reservation-info">전화번호는 받지 않아요.<br>예약 확인과 선물 지급을 위해 로그인 방식과<br>유입 경로, 예약 시각을 저장해요.<br>계정 식별값은 해시로 바꿔 저장해요.</small><small class="login-help">로그인이 안 되나요?<br>Safari나 Chrome에서 이 페이지를 열어 주세요.</small><a class="policy" target="_blank" rel="noopener" href="https://bibleteum.com/privacy/#preorder">개인정보처리방침</a>')
+ if(kakaoTalk&&config.providers.includes('kakao'))kakaoPrepare()
+ box('<h2>바이블틈 사전예약</h2><p>바이블틈에서 사용할 계정으로 로그인해 주세요.</p>'+Object.entries(providers).filter(([key])=>config.providers.includes(key)).map(([key,label])=>'<a class="action provider '+key+'" href="'+(key==='google'&&inApp?'#':startUrl(key)).replace(/&/g,'&amp;')+'"'+(key==='google'&&inApp?' onclick="return googleHelp()"':key==='kakao'&&kakaoTalk?' onclick="return kakaoTap()"':'')+'>'+label+'로 계속하기</a>').join('')+'<small class="reservation-info">전화번호는 받지 않아요.<br>예약 확인과 선물 지급을 위해 로그인 방식과<br>유입 경로, 예약 시각을 저장해요.<br>계정 식별값은 해시로 바꿔 저장해요.</small><small class="login-help">로그인이 안 되나요?<br>Safari나 Chrome에서 이 페이지를 열어 주세요.</small><a class="policy" target="_blank" rel="noopener" href="https://bibleteum.com/privacy/#preorder">개인정보처리방침</a>')
 }
 const insta='<a class="action insta" href="https://www.instagram.com/bible_teum/" rel="noopener noreferrer" target="_blank">인스타그램 팔로우하기 ↗</a>'
 function finish(receipt){
@@ -41,19 +42,39 @@ function googleHelp(){
 function copyPage(button){
  navigator.clipboard?.writeText('https://bibleteum.com/start/?src='+encodeURIComponent(source)).then(()=>{button.textContent='주소를 복사했어요'},()=>{button.textContent='bibleteum.com/start'})
 }
+// One tap: the SDK and a signed state are ready before the tap, so the tap itself opens KakaoTalk.
+// Until both are ready (or if anything fails) the link's own address runs the web sign-in instead.
+let kakaoState=null,kakaoAt=0
+function loadKakao(){
+ return window.Kakao?Promise.resolve():new Promise((resolve,reject)=>{
+  const script=document.createElement('script')
+  script.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js'
+  script.integrity='sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj'
+  script.crossOrigin='anonymous'
+  script.onload=resolve;script.onerror=reject
+  document.head.append(script)
+ })
+}
+function kakaoPrepare(){
+ if(kakaoState&&Date.now()-kakaoAt<480000)return
+ Promise.all([loadKakao(),fetch(api+'state?src='+encodeURIComponent(source),{cache:'no-store'}).then(r=>r.json())]).then(([,obj])=>{
+  if(typeof obj.state!=='string')return
+  if(!Kakao.isInitialized())Kakao.init(kakaoKey)
+  kakaoState=obj.state;kakaoAt=Date.now()
+ }).catch(()=>{})
+}
+function kakaoTap(){
+ if(!kakaoState||Date.now()-kakaoAt>540000||!window.Kakao)return true
+ try{Kakao.Auth.authorize({redirectUri:api+'return',state:kakaoState,throughTalk:true});return false}catch{return true}
+}
+// Pages cached before the one-tap change come back with ?kakao=<state>: show a button, as iPhone opens apps only from a tap.
 function kakaoSdk(state){
- // iPhone blocks opening KakaoTalk without a tap, so the SDK loads first and the person taps to open it.
  const web=()=>{location.href=startUrl('kakao')}
  const open=()=>{try{if(!Kakao.isInitialized())Kakao.init(kakaoKey);Kakao.Auth.authorize({redirectUri:api+'return',state,throughTalk:true})}catch{web()}}
- const show=()=>box('<h2>카카오톡에서 확인해 주세요</h2><p>아래 버튼을 누르면 카카오톡이 열려요.<br>동의하면 바로 예약이 끝나요.</p><button class="action provider kakao" type="button" id="kakao-open">카카오톡으로 계속하기</button><button class="skip" type="button" id="kakao-web">카카오 계정으로 로그인하기</button>')
- const ready=()=>{show();document.getElementById('kakao-open').onclick=open;document.getElementById('kakao-web').onclick=web}
- if(window.Kakao)return ready()
- const script=document.createElement('script')
- script.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js'
- script.integrity='sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj'
- script.crossOrigin='anonymous'
- script.onload=ready;script.onerror=web
- document.head.append(script)
+ loadKakao().then(()=>{
+  box('<h2>카카오톡에서 확인해 주세요</h2><p>아래 버튼을 누르면 카카오톡이 열려요.<br>동의하면 바로 예약이 끝나요.</p><button class="action provider kakao" type="button" id="kakao-open">카카오톡으로 계속하기</button><button class="skip" type="button" id="kakao-web">카카오 계정으로 로그인하기</button>')
+  document.getElementById('kakao-open').onclick=open;document.getElementById('kakao-web').onclick=web
+ },web)
 }
 function retry(){box('<h2>예약을 확인하지 못했어요</h2><p>같은 계정으로 다시 시도해 주세요.<br>중복으로 접수되지 않아요.</p><button class="cta" onclick="login()">다시 확인하기</button>')}
 async function init(){
@@ -62,6 +83,7 @@ async function init(){
  const obj=await r.json()
  if(!Array.isArray(obj.providers))throw Error()
  config=obj
+ if(kakaoTalk&&!obj.closed&&obj.providers.includes('kakao'))kakaoPrepare()
  if(!obj.closed&&obj.providers.length)document.querySelectorAll('main .cta').forEach(el=>{el.textContent='무료로 사전예약하기';el.nextElementSibling.textContent='간편 로그인 한 번이면 예약 완료!'})
  if(obj.closed||!obj.providers.length){
  document.querySelectorAll('main .cta').forEach(el=>{el.textContent=obj.closed?'앱 다운로드 안내':'출시 소식 보기';el.nextElementSibling.textContent=obj.closed?'사전예약이 종료되었어요.':'사전예약은 곧 시작해요.'})
