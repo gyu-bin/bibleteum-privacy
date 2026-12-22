@@ -571,17 +571,19 @@ html[lang=en] #faq .social{flex-wrap:wrap}
 @media(max-width:1100px){html[lang=en] nav{gap:14px;font-size:14px}}
 @media(max-width:360px){.bar{gap:6px}.bar #lang{padding:0 8px;margin-right:2px;font-size:12px}.brand{font-size:19px}}
 .brand{white-space:nowrap}
-/* A narrowed computer window (or an upright tablet) keeps the wide room edge to edge under the words (2026-12-22).
-   The box keeps the picture's 2:1 shape so the app bubbles stay on their spots; the sides crop, keeping Teumi. */
+/* A narrowed computer window (or an upright tablet): the room runs edge to edge under the words with Teumi in the
+   middle (2026-12-22). room-center.jpg is room-wide with the wall mirrored onto its right side; the box keeps that
+   picture's shape so the app bubbles stay on their spots, and both sides crop evenly. */
 @media(min-width:760px) and (max-aspect-ratio:7/5){
- .winter{--room:max(100vw,calc(150svh - 420px));width:var(--room);height:calc(var(--room) / 2);justify-self:start;margin:min(1.5svh,calc(100svh - 400px - var(--room) * .46)) 0 0 calc((100vw - var(--room)) * .85)}
+ .hero{grid-template-columns:minmax(0,1fr)}
+ .winter{--high:calc(max(100vw,calc(150svh - 420px)) / 2);--room:calc(var(--high) * 2590 / 886);width:var(--room);height:var(--high);justify-self:start;margin:min(1.5svh,calc(100svh - 400px - var(--high) * .92)) 0 0 calc((100vw - var(--room)) / 2)}
  .winter:before{content:none}
  .winter img{height:100%;mask-image:linear-gradient(transparent,#000 14%)}
- .winter .bubble{width:5.1%;top:46%;left:55.8%;filter:drop-shadow(0 .3cqw .5cqw #75360930)}
- .winter .bubble:nth-of-type(2){top:35%;left:60.3%}
- .winter .bubble:nth-of-type(3){top:33%;left:53.4%}
- .winter .bubble:after{border-width:.16cqw}
- .winter .bubble .ig:before,.winter .bubble .ig:after{border-width:.26cqw}
- .winter .bubble .ig:before{background:radial-gradient(circle at 79% 20%,white .15cqw,transparent .2cqw)}
- .winter .talk:before{font-size:.87cqw;line-height:2.3cqw}
+ .winter .bubble{width:3.5%;top:46%;left:38.2%;filter:drop-shadow(0 .2cqw .34cqw #75360930)}
+ .winter .bubble:nth-of-type(2){top:35%;left:41.3%}
+ .winter .bubble:nth-of-type(3){top:33%;left:36.6%}
+ .winter .bubble:after{border-width:.11cqw}
+ .winter .bubble .ig:before,.winter .bubble .ig:after{border-width:.18cqw}
+ .winter .bubble .ig:before{background:radial-gradient(circle at 79% 20%,white .1cqw,transparent .14cqw)}
+ .winter .talk:before{font-size:.6cqw;line-height:1.58cqw}
 }
