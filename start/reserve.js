@@ -6,7 +6,7 @@ let config
 const ua=navigator.userAgent,inApp=/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Barcelona|Threads|NAVER\(inapp|Line\/|DaumApps|everytimeApp|; wv\)/i.test(ua)
 const android=/Android/i.test(ua),mobile=android||/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
 // On a phone (outside KakaoTalk, whose own browser is already signed in) Kakao goes through the SDK so KakaoTalk opens for one-tap sign-in.
-const kakaoKey='f4d40a9e089f12d1df706ba95087cb47',kakaoTalk=false // SDK KakaoTalk-app sign-in (mobile&&!KAKAOTALK) never came back to /return on real phones (Safari, Discord, Instagram, 2026-12-22 logs); off until it is verified on a device
+const kakaoKey='f4d40a9e089f12d1df706ba95087cb47',kakaoTalk=mobile&&!inApp // KakaoTalk-app sign-in; the SDK polls kauth.kakao.com, which the page CSP blocked until 2026-12-22. Detected in-app browsers (Instagram …) keep the in-browser Kakao sign-in that works there
 const startUrl=(key,extra='')=>api+'start?provider='+key+'&src='+encodeURIComponent(source)+extra
 function box(html){
   content.innerHTML=html
@@ -71,7 +71,7 @@ function kakaoTap(){
 // tapping KakaoTalk again only loops (2026-12-22). So the page says at once what still works there: the Kakao account
 // sign-in inside this browser (finishes here) or opening the page in Safari/Chrome. Safari moves on by itself.
 function kakaoWait(){
- box('<h2>카카오톡에서 확인을 눌러 주세요</h2><p>확인 후 이 화면으로 돌아왔는데 그대로라면<br>이 브라우저에서는 카카오톡 로그인이 끝나지 않아요.<br>아래 방법 중 하나로 예약해 주세요.</p><a class="action provider kakao" href="'+startUrl('kakao').replace(/&/g,'&amp;')+'">카카오 계정으로 로그인하기</a><button class="action" type="button" onclick="copyPage(this)">페이지 주소 복사하기</button><small class="login-help">주소를 복사해 Safari나 Chrome에서 열면<br>카카오톡으로 한 번에 예약돼요.</small><button class="skip" type="button" onclick="login()">처음으로</button>')
+ box('<h2>카카오톡에서 확인을 눌러 주세요</h2><p>확인을 누른 뒤 이 화면으로 돌아오면<br>예약이 바로 끝나요.</p><small class="login-help">돌아왔는데 10초가 지나도 그대로라면<br><a href="'+startUrl('kakao').replace(/&/g,'&amp;')+'">카카오 계정으로 로그인하기</a></small><button class="skip" type="button" onclick="login()">처음으로</button>')
 }
 // Pages cached before the one-tap change come back with ?kakao=<state>: show a button, as iPhone opens apps only from a tap.
 function kakaoSdk(state){
