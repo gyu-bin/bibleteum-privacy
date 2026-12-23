@@ -1,6 +1,16 @@
 const providers={kakao:t('카카오','Kakao'),google:'Google',apple:'Apple'}
 const api='https://hwpatbgcutwjjgymfhiq.supabase.co/functions/v1/preorder-2027/'
-const query=new URLSearchParams(location.search),source=(query.get('src')||query.get('utm_source')||'direct').toLowerCase()
+const query=new URLSearchParams(location.search)
+// PD-1090: an address without ?src= still says which app's browser it was opened in (in_…) or which site linked here
+// (from_…). Only that name is kept, never the address. Sign-in pages we come back from are not a source.
+function detectSource(agent,referrer){
+ const app=[['threads',/Barcelona|Threads/i],['instagram',/Instagram/i],['kakaotalk',/KAKAOTALK/i],['naver',/NAVER\(inapp/i],['line',/ Line\//i],['daum',/DaumApps/i],['everytime',/everytimeApp/i],['facebook',/FBAN|FBAV|FB_IAB/i]].find(([,test])=>test.test(agent))
+ if(app)return 'in_'+app[0]
+ let host='';try{host=new URL(referrer).hostname}catch{}
+ const site=[['threads',/(^|\.)threads\.(com|net)$/],['instagram',/(^|\.)instagram\.com$/],['facebook',/(^|\.)facebook\.com$/],['naver',/(^|\.)naver\.com$/],['daum',/(^|\.)daum\.net$/],['google',/^(www\.)?google\.[a-z.]+$|^com\.google\.android\.googlequicksearchbox$/],['youtube',/(^|\.)youtube\.com$/],['x',/^(t\.co|x\.com|twitter\.com)$/],['discord',/(^|\.)discord\.com$|^com\.discord$/],['homepage',/^(www\.)?bibleteum\.com$/]].find(([,test])=>test.test(host))
+ return site?'from_'+site[0]:'direct'
+}
+const source=(query.get('src')||query.get('utm_source')||detectSource(navigator.userAgent,document.referrer)).toLowerCase()
 let config
 // PD-1058: in-app browsers (Instagram, Threads, KakaoTalk …) block Google sign-in, so Google opens a guide there instead.
 const ua=navigator.userAgent
