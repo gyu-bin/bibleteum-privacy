@@ -154,16 +154,24 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-o
 .ledger dd { color: var(--muted); }
 
 /* Plans */
-.plan-table { width: 100%; margin-top: 40px; border-collapse: collapse; }
-.plan-table th, .plan-table td { padding: 18px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; font-weight: 400; }
-.plan-table thead th { padding-block: 0 14px; border-bottom: 2px solid var(--ink); font-size: .95rem; font-weight: 700; }
-.plan-table thead th.plus { border-bottom-color: var(--red); color: var(--red); }
-.plan-table th[scope="row"] b { display: block; font-weight: 700; }
-.plan-table .note { display: block; margin-top: 2px; color: var(--muted); font-size: .92rem; }
-.plan-table td, .plan-table thead th:not(:first-child) { width: 150px; text-align: center; font-weight: 600; }
-.plan-table td.plus { color: var(--red); }
+.plan-table { width: 100%; margin-top: 40px; border-collapse: separate; border-spacing: 0; }
+.plan-table th, .plan-table td { padding: 13px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; font-weight: 400; }
+.plan-table tbody tr:last-child > * { border-bottom: 0; }
+.plan-table thead th { padding: 13px 0; font-size: .95rem; font-weight: 700; }
+.plan-table th[scope="row"] { padding-right: 12px; }
+.plan-table th[scope="row"] b { display: block; font-weight: 400; }
+.plan-table .key th[scope="row"] b { font-size: 1.12rem; font-weight: 700; }
+.plan-note { margin-top: 14px; color: var(--muted); font-size: .92rem; }
+.plan-table td, .plan-table thead th:not(:first-child) { width: 170px; text-align: center; }
+.plan-table td { color: var(--muted); }
+/* The whole Plus column wears one red outline (the app's comparison table, PD-1101). */
+.plan-table td.plus { border-left: 2px solid var(--red); border-right: 2px solid var(--red); color: var(--red); font-weight: 600; }
+.plan-table .key td.plus { font-size: 1.22rem; font-weight: 700; }
+.plan-table thead th.plus { border: 2px solid var(--red); border-radius: 16px 16px 0 0; background: var(--red); color: #fff; }
+.plan-table tbody tr:last-child td.plus { border-bottom: 2px solid var(--red); border-radius: 0 0 16px 16px; }
+.plan-table .key > * { padding-block: 16px; }
+.plan-table thead svg { width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .plan-table .none { color: var(--control); font-weight: 400; }
-.plan-table td svg { display: inline-block; width: 22px; height: 22px; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .free-all { margin-top: 24px; padding: 20px 22px; border-radius: 16px; background: var(--grouped); }
 .free-all b { display: block; font-weight: 700; }
 .free-all span { display: block; margin-top: 4px; color: var(--muted); }
@@ -272,7 +280,13 @@ body.invite .hero-grid { grid-template-columns: minmax(0, 1fr); }
   .lang { position: relative; min-width: 44px; justify-content: center; }
   .lang select { position: absolute; inset: 0; width: 100%; opacity: 0; }
   .store { flex: 1 1 100%; }
-  .plan-table td, .plan-table thead th:not(:first-child) { width: 78px; font-size: .92rem; }
+  .plan-table td, .plan-table thead th:not(:first-child) { width: 66px; font-size: .88rem; }
+  .plan-table td.plus, .plan-table thead th.plus { width: 113px; }
+  .plan-table td:nth-child(2), .plan-table thead th:nth-child(2) { padding-right: 8px; }
+  .plan-table .key td.plus { font-size: 1.05rem; }
+  .plan-table th, .plan-table td { padding: 11px 0; }
+  .plan-table .key > * { padding-block: 14px; }
+  .plan-note { font-size: 12.5px; }
   .plan-table th[scope="row"] { padding-right: 10px; }
   .ledger div, .facts div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .week { gap: 6px; }

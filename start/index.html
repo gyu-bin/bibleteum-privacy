@@ -26,7 +26,7 @@
 <meta name="twitter:title" content="2027년에는 다른 앱보다, 말씀 먼저!">
 <meta name="twitter:image" content="https://bibleteum.com/start/new-year-2027.jpg">
 <link rel="preload" as="font" type="font/woff2" href="pretendard.woff2" crossorigin>
-<link rel="stylesheet" href="layout.css?v=1222t">
+<link rel="stylesheet" href="layout.css?v=1224b">
 </head>
 <body>
 
@@ -90,7 +90,7 @@
     <article><img src="morning.png" alt=""><h3 data-en="On your schedule">내 생활에 맞는 시간에</h3><p data-en="Choose when the lock starts<br>and split reading into morning and evening.">잠금 시작 시각을 정하고<br>아침과 저녁으로 나눠 읽어요.</p></article>
   </div>
   <div class="plus-actions">
-    <button id="compare" aria-haspopup="dialog" aria-controls="comparison" data-en="Compare Free and <em>Plus</em>">무료·<em data-en="Plus">플러스</em> 비교하기</button>
+    <button id="compare" aria-haspopup="dialog" aria-controls="comparison" data-en="Compare Free and <em>Plus</em>">일반·<em data-en="Plus">플러스</em> 비교하기</button>
     <a class="more" href="#together" data-en="About reading together ↓">함께읽기 알아보기 ↓</a>
   </div>
 </div></section>
@@ -141,20 +141,24 @@
 <a class="action" href="new-year-2027.jpg" download="바이블틈-2027.jpg" data-en="Save the share image">공유 이미지 저장하기</a>
 </dialog>
 <dialog id="comparison" aria-labelledby="compare-title">
-  <form method="dialog"><h2 id="compare-title" data-en="Free vs Plus">무료·플러스 비교</h2><button class="close" aria-label="비교표 닫기" data-en-aria="Close comparison" autofocus>×</button></form>
+  <form method="dialog"><h2 id="compare-title" data-en="Free vs Plus">일반·플러스 비교</h2><button class="close" aria-label="비교표 닫기" data-en-aria="Close comparison" autofocus>×</button></form>
   <div class="compare-body">
     <table aria-labelledby="compare-title">
-      <thead><tr><th scope="col" data-en="Feature">기능</th><th scope="col" data-en="Free">무료</th><th scope="col" data-en="Plus">플러스</th></tr></thead>
+      <thead><tr><th scope="col" data-en="Feature">기능</th><th scope="col" data-en="Free">일반</th><th scope="col"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.8 9H4.8z"/><path d="M5 20.5h14"/></svg><x-t data-en="Plus">플러스</x-t></th></tr></thead>
       <tbody>
-        <tr><th scope="row" data-en="Apps you can lock">잠글 수 있는 앱</th><td data-en="1">1개</td><td data-en="Up to 50">최대 50개</td></tr>
-        <tr><th scope="row" data-en="Reading and copying">성경 읽기·필사</th><td data-en="KRV, KJV, BSB">개역한글</td><td data-en="KRV, KJV, BSB<br>NKRV">개역한글<br>개역개정</td></tr>
-        <tr><th scope="row" data-en="Reading plans">통독 계획</th><td>—</td><td data-en="Yes">제공</td></tr>
-        <tr><th scope="row" data-en="AI summaries and notes">AI 말씀 요약·해설</th><td>—</td><td data-en="Yes">제공</td></tr>
+        <tr class="key"><th scope="row"><x-t data-en="App lock">앱 잠금</x-t></th><td data-en="1">1개</td><td data-en="Up to 50">최대 50개</td></tr>
+        <tr class="key"><th scope="row"><x-t data-en="Bible versions">성경 번역본</x-t></th><td data-en="KRV">개역한글</td><td data-en="NKRV">개역개정</td></tr>
+        <tr class="key"><th scope="row"><x-t data-en="Reading together">함께 읽기</x-t></th><td data-en="Browse">둘러보기</td><td data-en="Create and join">만들기·참여</td></tr>
+        <tr class="key"><th scope="row"><x-t data-en="Make my plan">내 계획 만들기</x-t></th><td>–</td><td data-en="Make your own">직접 만들기</td></tr>
+        <tr class="key"><th scope="row"><x-t data-en="AI summaries and notes">AI 말씀 요약·해설</x-t></th><td>–</td><td data-en="Summary, notes">요약·해설</td></tr>
+        <tr><th scope="row" data-en="Reading plans">통독 프로그램</th><td>–</td><td data-en="All">모두</td></tr>
         <tr><th scope="row" data-en="Lock start time">잠금 시작 시각</th><td data-en="4 a.m.">오전 4시</td><td data-en="You choose">직접 선택</td></tr>
-        <tr><th scope="row" data-en="Verse card backgrounds">말씀 카드 배경</th><td data-en="2">2종</td><td data-en="12">12종</td></tr>
-        <tr><th scope="row" data-en="Reading together">함께읽기</th><td data-en="Browse public<br>groups">공개 모임<br>둘러보기</td><td data-en="Start and join<br>groups">모임 개설<br>및 참여</td></tr>
+        <tr><th scope="row" data-en="15-min break">15분 열기</th><td data-en="1 a day">하루 1번</td><td data-en="2 a day">하루 2번</td></tr>
+        <tr><th scope="row" data-en="66-book progress and monthly report">66권 진행·월간 리포트</th><td>–</td><td data-en="All">모두</td></tr>
+        <tr><th scope="row" data-en="Card backgrounds">말씀 카드 배경</th><td data-en="2">2종</td><td data-en="All 12">12종</td></tr>
       </tbody>
     </table>
+    <small class="ai-note" data-en="AI summaries and notes come with readings in the KRV (Korean).">AI 말씀 요약·해설은 개역한글로 읽을 때 나와요.</small>
     <p data-en="<b>The whole Bible is free to read.</b><br>Free reading, copying, basic records, highlights, notes and the emergency break stay available."><b>무료로도 성경 전체를 읽을 수 있어요.</b><br>자유 읽기, 필사, 기본 기록, 하이라이트와 메모, 긴급 일시 해제를 계속 이용할 수 있어요.</p>
   </div>
 </dialog>

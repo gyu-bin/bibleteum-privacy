@@ -111,10 +111,19 @@ article p{font-size:17px}
 #comparison form{position:relative;padding:18px 48px;text-align:center}
 #comparison h2{font-size:21px;margin:0}
 .compare-body{overflow:auto;overscroll-behavior:contain;padding:0 20px 20px}
-#comparison table{width:100%;table-layout:fixed;border-spacing:0;font-size:15px;line-height:1.4}
-#comparison :is(td,th){padding:11px 2px;border-bottom:1px solid #edeef1}
-#comparison tr>:first-child{width:45%;text-align:left;font-weight:650}
-#comparison tr>:last-child{color:#b32945;background:#fff6f7;font-weight:730}
+#comparison table{width:100%;margin-top:4px;table-layout:fixed;border-spacing:0;font-size:15px;line-height:1.4}
+#comparison :is(td,th){padding:10px 2px;border-bottom:1px solid #edeef1}
+#comparison tr>:first-child{width:47%;text-align:left;font-weight:400}
+#comparison tr>:last-child{color:#c43852;border-left:2px solid #c43852;border-right:2px solid #c43852;font-weight:650}
+#comparison thead tr>:last-child{color:#fff;background:#c43852;border:2px solid #c43852;border-radius:14px 14px 0 0}
+#comparison tbody tr:last-child>*{border-bottom:0}
+#comparison tbody tr:last-child>:last-child{border-bottom:2px solid #c43852;border-radius:0 0 14px 14px}
+#comparison .key>*{padding-block:12px}
+#comparison tr>:nth-child(2){width:22%;padding-right:9px;color:#5c606b}
+#comparison .ai-note{display:block;margin-top:10px;font-size:12.5px;font-weight:400;text-align:left;color:#5c606b}
+#comparison thead svg{vertical-align:-3px;margin-right:5px}
+#comparison .key>:first-child{font-size:1.07em;font-weight:730}
+#comparison .key>:last-child{font-size:1.13em;font-weight:760}
 #comparison thead{position:sticky;top:0;background:white}
 #comparison p{padding:14px 16px;background:#f6f7fa;margin:16px 0 0;border-radius:14px;text-align:left;font-size:14px}
 #comparison b{color:var(--ink)}
