@@ -8,11 +8,7 @@ main{width:min(100%,440px);margin:auto;padding:8px 20px calc(36px + env(safe-are
 h1{margin:0;font-size:26px;line-height:1.3;font-weight:800;text-wrap:balance}
 p{margin:12px 0 0;color:var(--muted);text-wrap:pretty}
 b{color:var(--ink)}
-.portrait{position:relative;width:min(56vw,216px);aspect-ratio:1;margin:8px auto 22px}
-.portrait img{position:absolute}
-.night{inset:6%;width:88%;height:88%;border-radius:50%;object-fit:cover}
-.teumi{width:46%;left:27%;top:17%}
-.border{inset:0;width:100%;height:100%}
+.portrait{display:block;width:min(56vw,216px);height:auto;margin:8px auto 22px}
 .gifts{list-style:none;margin:20px 0 24px;padding:0;border-block:1px solid var(--line);text-align:left}
 .gifts li{display:flex;justify-content:space-between;gap:16px;padding:13px 2px}
 .gifts li+li{border-top:1px solid var(--line)}
