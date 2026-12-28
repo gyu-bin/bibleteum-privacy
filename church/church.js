@@ -6,6 +6,9 @@ const byId = id => document.getElementById(id);
 const text = (id, value) => { byId(id).textContent = value; };
 const page = "https://bibleteum.com/church/";
 const codeKey = "bibleteum-church-code";
+const nonceKey = "bibleteum-church-nonce";
+// Google and Apple go through the pre-registration sign-in function, which already holds their web keys (PD-1184).
+const signInStart = "/functions/v1/preorder-2027/start";
 const ua = navigator.userAgent;
 const android = /Android/i.test(ua);
 const apple = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -17,6 +20,7 @@ const loginFailed = "로그인을 마치지 못했어요. 다시 시도해 주�
 function takeCode() {
   const fragment = location.hash.slice(1);
   const failed = /(^|[?&#])error=/.test(location.search + location.hash);
+  const answer = new URLSearchParams(fragment.startsWith("signin=") ? fragment : "");
   const join = /^(?:join=)?(?:C-)?([A-Z2-9]{6})$/i.exec(fragment);
   let code = join ? join[1].toUpperCase() : "";
   try {
@@ -24,7 +28,22 @@ function takeCode() {
     else code = sessionStorage.getItem(codeKey) ?? "";
   } catch { /* Sign-in reports blocked tab storage itself. */ }
   if (fragment || failed) history.replaceState(null, "", location.pathname + (failed ? "" : location.search));
-  return { code, failed, wrong: !!fragment && !join && !failed && fragment !== "join" };
+  return { code, failed, answer: answer.get("signin") ? answer : null,
+    wrong: !!fragment && !join && !failed && !answer.get("signin") && fragment !== "join" };
+}
+
+const hash = async value => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)))]
+  .map(byte => byte.toString(16).padStart(2, "0")).join("");
+
+/** The same call as the app's: the server checks the token's nonce against the one this tab kept. */
+async function finishSignIn(auth, answer) {
+  const nonce = sessionStorage.getItem(nonceKey);
+  sessionStorage.removeItem(nonceKey);
+  if (!nonce) return false;
+  const { error } = await auth.signInWithIdToken({
+    provider: answer.get("signin"), token: answer.get("id_token"), access_token: answer.get("access_token"), nonce,
+  });
+  return !error;
 }
 
 function accountLabel(user) {
@@ -35,19 +54,20 @@ function accountLabel(user) {
 }
 
 async function main() {
-  const { code, failed, wrong } = takeCode();
+  const { code, failed, wrong, answer } = takeCode();
   const response = await fetch("config.json", { cache: "no-store" });
   if (!response.ok) throw new Error("configuration");
   const config = await response.json();
   const client = globalThis.supabase.createClient(config.url, config.key, {
     auth: { flowType: "pkce", storage: sessionStorage, storageKey: "bibleteum-church-session" },
   });
+  const signedIn = !answer || await finishSignIn(client.auth, answer).catch(() => false);
   const providers = [...document.querySelectorAll("[data-provider]")];
   // The Android app has no Apple sign-in, so a pass registered with it could not be used there.
   document.querySelector("[data-provider=apple]").hidden = android;
   byId("android-note").hidden = android || apple;
 
-  let user, dispose, done = false, rendered = false, message = failed ? loginFailed
+  let user, dispose, done = false, rendered = false, message = failed || !signedIn ? loginFailed
     : wrong ? "링크가 중간에 잘렸을 수 있어요. 로그인한 뒤 교회 코드를 직접 넣어 주세요." : "";
   const show = section => {
     for (const id of ["claim-login", "google-help", "claim-confirm", "claim-success"]) byId(id).hidden = id !== section;
@@ -108,9 +128,14 @@ async function main() {
       if (provider === "google" && inApp) { text("claim-status", ""); show("google-help"); return; }
       setBusy(true);
       try {
+        if (provider !== "kakao") {
+          const nonce = crypto.randomUUID();
+          sessionStorage.setItem(nonceKey, nonce);
+          location.assign(config.url + signInStart + "?church=1&provider=" + provider + "&nonce=" + await hash(nonce));
+          return;
+        }
         const { error } = await client.auth.signInWithOAuth({ provider, options: {
-          redirectTo: new URL("./", location.href.split(/[?#]/)[0]).href,
-          queryParams: provider === "kakao" ? { scope: "profile_nickname" } : {},
+          redirectTo: new URL("./", location.href.split(/[?#]/)[0]).href, queryParams: { scope: "profile_nickname" },
         } });
         if (error) throw error;
       } catch {
