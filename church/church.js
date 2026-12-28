@@ -28,8 +28,7 @@ function takeCode() {
     else code = sessionStorage.getItem(codeKey) ?? "";
   } catch { /* Sign-in reports blocked tab storage itself. */ }
   if (fragment || failed) history.replaceState(null, "", location.pathname + (failed ? "" : location.search));
-  return { code, failed, answer: answer.get("signin") ? answer : null,
-    wrong: !!fragment && !join && !failed && !answer.get("signin") && fragment !== "join" };
+  return { code, failed, answer: answer.get("signin") ? answer : null };
 }
 
 const hash = async value => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)))]
@@ -54,7 +53,13 @@ function accountLabel(user) {
 }
 
 async function main() {
-  const { code, failed, wrong, answer } = takeCode();
+  const { code, failed, answer } = takeCode();
+  const show = section => {
+    for (const id of ["claim-login", "no-code", "google-help", "claim-confirm", "claim-success"]) byId(id).hidden = id !== section;
+    scrollTo(0, 0);
+  };
+  // Without the QR or link there is no church to join, so there is nothing to sign in for.
+  if (!code) { text("claim-status", ""); show("no-code"); return; }
   const response = await fetch("config.json", { cache: "no-store" });
   if (!response.ok) throw new Error("configuration");
   const config = await response.json();
@@ -67,17 +72,11 @@ async function main() {
   document.querySelector("[data-provider=apple]").hidden = android;
   byId("android-note").hidden = android || apple;
 
-  let user, dispose, done = false, rendered = false, message = failed || !signedIn ? loginFailed
-    : wrong ? "링크가 중간에 잘렸을 수 있어요. 로그인한 뒤 교회 코드를 직접 넣어 주세요." : "";
-  const show = section => {
-    for (const id of ["claim-login", "google-help", "claim-confirm", "claim-success"]) byId(id).hidden = id !== section;
-    scrollTo(0, 0);
-  };
+  let user, dispose, done = false, rendered = false, message = failed || !signedIn ? loginFailed : "";
   const setBusy = value => { for (const button of providers) button.disabled = value; };
 
   function finished(_, result) {
     done = true;
-    try { sessionStorage.removeItem(codeKey); } catch { /* Nothing was kept. */ }
     text("claim-status", "");
     text("claim-next", result.early
       ? new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(result.starts)) + "부터 플러스를 쓸 수 있어요."
@@ -110,7 +109,10 @@ async function main() {
     text("claim-status", "로그인 상태를 확인하지 못했어요. 페이지를 새로 열어 주세요.");
   });
 
-  const link = page + (code ? "#join=" + code : "");
+  // The app store itself, one tap from here; a computer gets the page with both stores.
+  if (apple) byId("install").href = "https://apps.apple.com/kr/app/id6827408979";
+  else if (android) byId("install").href = "https://play.google.com/store/apps/details?id=com.veruon.app";
+  const link = page + "#join=" + code;
   if (/KAKAOTALK/i.test(ua)) {
     byId("open-outside").href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(link);
     byId("open-outside").hidden = false;

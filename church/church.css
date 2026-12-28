@@ -6,7 +6,7 @@ body{margin:0;min-height:100svh;display:flex;flex-direction:column;background:va
 header{display:flex;align-items:center;gap:8px;width:min(100%,440px);margin:0 auto;padding:16px 20px;font-size:18px;font-weight:800}
 header img{border-radius:24%}
 main{flex:1;display:flex;flex-direction:column;width:min(100%,440px);margin:0 auto;padding:0 20px calc(24px + env(safe-area-inset-bottom))}
-section,form{flex:1;display:flex;flex-direction:column}
+section,form:has(#shared-info:not([hidden])),#shared-info{flex:1;display:flex;flex-direction:column}
 .bottom{margin-top:auto;padding-top:22px;text-align:center}
 .center{text-align:center;padding-top:32px}
 h1{margin:0;font-size:25px;line-height:1.32;font-weight:800;text-wrap:balance}
@@ -35,7 +35,6 @@ dl.lower dt{flex:none}
 dl.lower dd{margin:0;font-weight:700;text-align:right}
 label{display:block;margin-top:20px;font-weight:700}
 input:not([type=checkbox]){width:100%;height:52px;margin-top:7px;padding:0 14px;border:1px solid #8b909a;border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
-#join-code{height:60px;text-align:center;text-transform:uppercase;font-size:24px;font-weight:700;letter-spacing:.16em}
 .tick{display:flex;align-items:center;gap:9px;min-height:44px;margin-top:10px;cursor:pointer}
 .tick input{flex:none;width:23px;height:23px;margin:0;accent-color:var(--red)}
 #policy dl{display:grid;grid-template-columns:68px 1fr;gap:3px 8px;margin:2px 0 0;padding:12px 14px;border-radius:12px;background:#fff;font-size:14px}
@@ -55,11 +54,12 @@ details .hint{margin:0}
 .apple:before{background-image:url(../start/apple-login-round.png);background-size:41px;background-position:50% 43%}
 .kakao:before{background:#231f20;border-radius:50%;height:17px;clip-path:polygon(0 0,100% 0,100% 88%,46% 88%,16% 100%,21% 76%,0 76%)}
 .link{min-height:44px;padding:6px 0;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;letter-spacing:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#shared-notice{padding-bottom:20px}
+#shared-notice .button{width:calc(100% - 36px);margin:0 auto}
+#shared-notice .upper{padding-bottom:18px}
 .account{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;font-size:14px;color:var(--muted)}
 .account .link{flex:none}
 :is(a,button,input,summary):focus-visible{outline:3px solid #2559ad;outline-offset:3px}
 small{display:block;margin-top:14px;font-size:13px;line-height:1.6;color:var(--muted)}
 small a{color:inherit;text-underline-offset:3px}
 noscript{display:block;padding:20px;text-align:center}
-/* While the QR's code is being checked, the code field does not flash by. */
-#shared-form:has(#join-code:disabled) #shared-code{visibility:hidden}

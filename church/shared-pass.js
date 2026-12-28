@@ -16,80 +16,93 @@ export function passPeriod({ starts, ends }) {
   return koreanTime(starts).replace("T", " ") + " – " + koreanTime(ends).replace("T", " ") + " (한국 시간)";
 }
 
-const messages = {
-  invalid: "교회 코드를 다시 확인해 주세요.", disabled: "아직 이용권 등록을 시작하지 않았어요.",
-  full: "남은 자리가 없어요. 교회 담당자에게 문의해 주세요.", expired: "계약 기간이 끝났어요.",
-  not_started: "이용 시작 7일 전부터 등록할 수 있어요.", already_assigned: "이미 다른 교회 이용권을 쓰고 있어요.",
-  rate_limited: "요청이 많아요. 한 시간 후 다시 시도해 주세요.", revoked: "등록이 해제됐어요. 교회 담당자에게 문의해 주세요.",
-  confirm_again: "등록 정보가 바뀌었어요. 코드를 다시 확인해 주세요.", bad_name: "이름을 20자 이내로 입력해 주세요.",
+const ask = "교회 담당자에게 문의해 주세요.";
+const notices = {
+  invalid: ["사용할 수 없는 링크예요", "교회에서 QR이나 링크를 다시 받아 주세요."],
+  disabled: ["아직 등록할 수 없어요", ask], full: ["남은 자리가 없어요", ask], expired: ["이용 기간이 끝났어요", ask],
+  already_assigned: ["이미 다른 교회 이용권을 쓰고 있어요", ask], revoked: ["등록이 해제된 이용권이에요", ask],
+  rate_limited: ["조금 뒤에 다시 열어 주세요", "여러 번 확인해서 잠시 멈췄어요. 한 시간 뒤에 다시 할 수 있어요."],
 };
+function openingDay(value) {
+  const time = koreanTime(value).slice(11);
+  return longDate.format(new Date(value)) + (time === "00:00" ? "" : " " + time);
+}
 export async function sharedRequest(client, op, args = {}) {
   const { data, error } = await client.rpc("church_shared_pass", { op, args });
   if (error || !data) throw new Error("church request failed");
   return data;
 }
 
-export function memberForm(client, user, initial, finished) {
-  const form = el("shared-form"), code = el("join-code"), name = el("member-name"), consent = el("member-consent");
+/** The code comes only from the QR or link (PD-1184): the church is looked up at once, and there is no code to type. */
+export function memberForm(client, user, code, finished) {
+  const form = el("shared-form"), name = el("member-name"), consent = el("member-consent");
   const status = el("claim-status"), submit = el("member-submit");
   let contract, busy = false, active = true;
-  form.reset();
-  code.value = initial;
   function update() {
-    el("shared-code").hidden = !!contract;
     el("shared-info").hidden = !contract;
-    el("change-code").hidden = !contract;
-    submit.disabled = busy || (contract ? !consent.checked || !name.value.trim() : !/^(?:c-)?[a-z2-9]{6}$/i.test(code.value.trim()));
-    submit.textContent = !contract ? "교회 확인하기" : "이용권 받기";
-    el("change-code").disabled = busy;
-    code.disabled = name.disabled = consent.disabled = busy;
-    el("claim-signout").disabled = busy;
+    submit.disabled = busy || !contract || !consent.checked || !name.value.trim();
+    name.disabled = consent.disabled = busy;
+    el("claim-signout").disabled = el("shared-retry").disabled = busy;
   }
-  function reset() {
+  function notice(title, text, retry = false) {
     contract = undefined;
-    consent.checked = false;
-    name.value = "";
-    update();
+    el("notice-title").textContent = title;
+    el("notice-text").textContent = text;
+    el("shared-retry").hidden = !retry;
+    el("shared-notice").hidden = false;
   }
-  el("change-code").onclick = () => { reset(); code.focus(); };
-  form.oninput = update;
-  form.onsubmit = async event => {
-    event.preventDefault();
-    if (busy || submit.disabled || !active) return;
+  async function send(op, args) {
     busy = true;
     update();
     status.textContent = "확인 중이에요.";
     try {
-      const args = { code: code.value.trim().toUpperCase().replace(/^C-/, "") };
-      if (contract) Object.assign(args, { id: contract.id, church: contract.church, ends: contract.ends,
-        user, name: name.value.trim(), version: "church-v1", consent: consent.checked });
-      const result = await sharedRequest(client, contract ? "join" : "preview", args);
+      const result = await sharedRequest(client, op, { code, ...args });
       if (!active) return;
       status.textContent = "";
       if (result.status === "registered") {
         finished(result.church + " · 바이블틈 플러스 " + passPeriod(result), result);
       } else if (result.status === "ready") {
         contract = result;
+        el("shared-notice").hidden = true;
         el("shared-church").textContent = result.church;
         el("shared-period").textContent = passPeriod(result);
         el("shared-early").hidden = !result.early;
         el("shared-overlap").hidden = !result.plusActive;
         el("shared-recipient").textContent = result.church + " 이용권 담당자";
+      } else if (result.status === "bad_name") {
+        status.textContent = "이름을 20자 이내로 입력해 주세요.";
+      } else if (result.status === "confirm_again" && op === "join") {
+        // The church or its dates changed since they were shown: show them again and ask for consent again.
+        consent.checked = false;
+        await send("preview");
+        if (active && contract) status.textContent = "등록 정보가 바뀌었어요. 다시 확인해 주세요.";
+      } else if (result.status === "not_started" && result.registrationOpensAt) {
+        notice("아직 등록 기간이 아니에요", openingDay(result.registrationOpensAt) + "부터 등록할 수 있어요.");
       } else {
-        if (result.status !== "bad_name") reset();
-        status.textContent = result.status === "not_started" && result.registrationOpensAt
-          ? koreanTime(result.registrationOpensAt).replace("T", " ") + " (한국 시간)부터 등록할 수 있어요."
-          : messages[result.status] || "등록 정보를 다시 확인해 주세요.";
+        notice(...(notices[result.status] ?? ["등록하지 못했어요", ask]));
       }
     } catch {
-      if (active) status.textContent = "연결을 확인하고 다시 시도해 주세요.";
+      if (!active) return;
+      status.textContent = "";
+      // A failed sign-up keeps the name and consent on screen; only the first look-up has nothing to show.
+      if (contract) status.textContent = "연결을 확인하고 다시 시도해 주세요.";
+      else notice("연결하지 못했어요", "인터넷 연결을 확인한 뒤 다시 시도해 주세요.", true);
     } finally {
       busy = false;
       if (active) update();
     }
+  }
+  form.reset();
+  el("shared-notice").hidden = true;
+  form.oninput = update;
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (submit.disabled || !active) return;
+    await send("join", { id: contract.id, church: contract.church, ends: contract.ends,
+      user, name: name.value.trim(), version: "church-v1", consent: consent.checked });
   };
-  update();
-  if (initial && !submit.disabled) form.requestSubmit();
+  el("shared-retry").onclick = () => send("preview");
+  form.sent = send("preview");
   return () => { active = false; form.reset(); form.onsubmit = null; };
 }
 

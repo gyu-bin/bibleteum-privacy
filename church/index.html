@@ -35,6 +35,10 @@
   </div>
 </section>
 
+<section id="no-code" hidden>
+  <div class="ticket"><div class="upper"><img class="art" src="envelope.png" alt="편지를 든 틈이"><h1>교회에서 받은 QR을<br>찍어 주세요</h1><p>카톡으로 받은 링크를 눌러도 돼요.</p></div></div>
+</section>
+
 <section id="google-help" class="center" hidden>
   <h1>Google 로그인은<br>이 앱 안에서 열리지 않아요</h1>
   <p>Safari나 Chrome에서 이 페이지를 열어 주세요.</p>
@@ -47,12 +51,6 @@
 
 <section id="claim-confirm" hidden>
   <form id="shared-form">
-    <div id="shared-code">
-      <h1>교회 코드를 넣어 주세요</h1>
-      <p>교회에서 받은 6자리 코드예요.</p>
-      <label for="join-code">교회 코드</label>
-      <input type="text" id="join-code" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false">
-    </div>
     <div id="shared-info" hidden>
       <h1>우리 교회가 맞나요?</h1>
       <div class="ticket church">
@@ -70,12 +68,13 @@
         <p class="hint">읽기, 묵상, 필사, 앱 잠금 기록은 교회에 보내지 않아요. 동의하지 않으면 교회 이용권만 받을 수 없고, 앱은 그대로 쓸 수 있어요.</p>
         <details><summary>동의 철회 안내</summary><p class="hint">교회 담당자에게 이용권 회수를 요청해 주세요. 회수하면 명단에서 지워지고, 이 이용권은 다시 등록할 수 없어요.</p></details>
       </div>
-    </div>
-    <div class="bottom">
-      <button class="button main" type="submit" id="member-submit" disabled>교회 확인하기</button>
-      <button class="link" id="change-code" type="button">다른 교회 코드 넣기</button>
+      <div class="bottom"><button class="button main" type="submit" id="member-submit" disabled>이용권 받기</button></div>
     </div>
   </form>
+  <div id="shared-notice" class="ticket" role="status" hidden>
+    <div class="upper"><img class="art" src="book.png" alt=""><h1 id="notice-title"></h1><p id="notice-text"></p></div>
+    <button class="button main" id="shared-retry" type="button" hidden>다시 시도하기</button>
+  </div>
   <div class="account"><span id="claim-account"></span><button class="link" type="button" id="claim-signout">다른 계정으로 로그인</button></div>
 </section>
 
@@ -86,7 +85,7 @@
   </div>
   <p class="note" id="done-event" hidden>교회 통독 모임이 열리면 시작일 전에도 앱에서 참여할 수 있어요.</p>
   <p class="note" id="done-overlap" hidden>지금 쓰는 개인 구독은 자동으로 해지되지 않아요.</p>
-  <div class="bottom"><a class="button main" href="https://bibleteum.com/get/?src=church">앱 설치하기</a><a class="button" href="veruon:///">이미 있어요 · 앱 열기</a></div>
+  <div class="bottom"><a class="button main" id="install" href="https://bibleteum.com/get/?src=church">앱 설치하기</a><a class="button" href="veruon:///">이미 있어요 · 앱 열기</a></div>
 </section>
 </main>
 <noscript>이 페이지를 열려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
