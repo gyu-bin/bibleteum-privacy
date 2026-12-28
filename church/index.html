@@ -80,12 +80,15 @@
 
 <section id="claim-success" hidden>
   <div class="ticket">
-    <div class="upper"><img class="art" src="crown.png" alt="왕관을 쓴 틈이"><h1 tabindex="-1" id="claim-success-title">이용권을 받았어요</h1><p>앱에서 <b>같은 계정</b>으로 로그인하면<br><span id="claim-next"></span></p></div>
+    <div class="upper"><img class="art" src="crown.png" alt="왕관을 쓴 틈이"><h1 tabindex="-1" id="claim-success-title">이용권을 받았어요</h1><p id="claim-next"></p></div>
     <dl class="lower"><div><dt>교회</dt><dd id="done-church"></dd></div><div><dt>이용 기간</dt><dd id="done-period"></dd></div><div><dt>등록한 계정</dt><dd id="done-account"></dd></div></dl>
   </div>
   <p class="note" id="done-event" hidden>교회 통독 모임이 열리면 시작일 전에도 앱에서 참여할 수 있어요.</p>
   <p class="note" id="done-overlap" hidden>지금 쓰는 개인 구독은 자동으로 해지되지 않아요.</p>
-  <div class="bottom"><a class="button main" id="install" href="https://bibleteum.com/get/?src=church">앱 설치하기</a><a class="button" href="veruon:///">이미 있어요 · 앱 열기</a></div>
+  <div class="bottom">
+    <div class="same" id="same-login"><i aria-hidden="true"></i><p><b id="same-title">앱에서도 같은 계정으로 로그인해 주세요</b>다른 계정으로 로그인하면 이용권이 안 보여요.</p></div>
+    <a class="button main" id="install" href="https://bibleteum.com/get/?src=church">앱 설치하기</a><a class="button" href="veruon:///">이미 있어요 · 앱 열기</a>
+  </div>
 </section>
 </main>
 <noscript>이 페이지를 열려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>

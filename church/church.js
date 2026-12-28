@@ -45,9 +45,11 @@ async function finishSignIn(auth, answer) {
   return !error;
 }
 
+const providerNames = { kakao: "카카오", apple: "Apple", google: "Google" };
+
 function accountLabel(user) {
   const profile = user.user_metadata ?? {};
-  const provider = { kakao: "카카오", apple: "Apple", google: "Google" }[user.app_metadata?.provider] ?? "바이블틈";
+  const provider = providerNames[user.app_metadata?.provider] ?? "바이블틈";
   const identity = (user.email || profile.full_name || profile.name || profile.user_name || "").slice(0, 160);
   return identity ? `${provider} · ${identity}` : `${provider} 계정`;
 }
@@ -84,6 +86,12 @@ async function main() {
     text("done-church", result.church);
     text("done-period", passPeriod(result));
     text("done-account", accountLabel(user));
+    // The pass belongs to this sign-in: another one in the app is another account, without the pass.
+    const provider = user.app_metadata?.provider;
+    if (providerNames[provider]) {
+      text("same-title", `앱에서도 ${providerNames[provider]}로 로그인해 주세요`);
+      byId("same-login").dataset.login = provider;
+    }
     byId("done-event").hidden = !result.early;
     byId("done-overlap").hidden = !result.plusActive;
     show("claim-success");

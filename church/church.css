@@ -53,6 +53,16 @@ details .hint{margin:0}
 .google:before{background-image:url(../start/google-login-mark.png)}
 .apple:before{background-image:url(../start/apple-login-round.png);background-size:41px;background-position:50% 43%}
 .kakao:before{background:#231f20;border-radius:50%;height:17px;clip-path:polygon(0 0,100% 0,100% 88%,46% 88%,16% 100%,21% 76%,0 76%)}
+.same{display:flex;align-items:center;gap:12px;margin-bottom:13px;padding:14px 16px;border-radius:14px;background:var(--ink);text-align:left}
+.same p{margin:0;color:#d3d5db;font-size:14px;line-height:1.45}
+.same b{display:block;margin-bottom:2px;color:#fff;font-size:17px;line-height:1.35;font-weight:800}
+.same i{display:none;flex:none;width:40px;height:40px;border-radius:50%;background:#fff center/22px no-repeat}
+.same[data-login] i{display:grid;place-items:center}
+.same[data-login=kakao] i{background:#fee500}
+.same[data-login=kakao] i:before{content:"";width:21px;height:18px;border-radius:50%;background:#231f20;clip-path:polygon(0 0,100% 0,100% 88%,46% 88%,16% 100%,21% 76%,0 76%)}
+.same[data-login=google] i{background-image:url(../start/google-login-mark.png)}
+.same[data-login=apple] i{background:#000 center/60px no-repeat url(../start/apple-login-round.png);box-shadow:0 0 0 1px #62646d}
+#claim-success .art{height:clamp(96px,17svh,150px)}
 .link{min-height:44px;padding:6px 0;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;letter-spacing:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #shared-notice{padding-bottom:20px}
 #shared-notice .button{width:calc(100% - 36px);margin:0 auto}
