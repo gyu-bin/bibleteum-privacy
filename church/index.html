@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://hwpatbgcutwjjgymfhiq.supabase.co; base-uri 'none'; object-src 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>바이블틈 · 교회 이용권</title>
+<meta name="description" content="로그인하고 교회에서 보낸 바이블틈 플러스 이용권을 받아 주세요.">
+<link rel="icon" href="../start/icon.png">
+<meta property="og:site_name" content="바이블틈">
+<meta property="og:title" content="교회에서 이용권이 도착했어요">
+<meta property="og:description" content="로그인하고 바이블틈 플러스 이용권을 받아 주세요.">
+<meta property="og:image" content="https://bibleteum.com/start/icon.png">
+<link rel="stylesheet" href="church.css">
+<script src="supabase.js" defer></script>
+<script src="church.js" type="module"></script>
+</head>
+<body>
+<header><img src="../start/app-red.webp" width="30" height="30" alt="">바이블틈</header>
+<main>
+<p id="claim-status" class="status" role="status">이용권을 확인하고 있어요.</p>
+
+<section id="claim-login" hidden>
+  <div class="ticket">
+    <div class="upper"><img class="art" src="envelope.png" alt="편지를 든 틈이"><h1>교회에서 이용권이<br>도착했어요</h1></div>
+    <div class="lower"><b class="plus">바이블틈 플러스</b><p>로그인하면 교회와 기간을 볼 수 있어요.</p></div>
+  </div>
+  <div class="bottom">
+    <button class="button kakao" type="button" data-provider="kakao">카카오로 로그인</button>
+    <button class="button google" type="button" data-provider="google">Google로 로그인</button>
+    <button class="button apple" type="button" data-provider="apple">Apple로 로그인</button>
+    <small>앱을 쓰고 있다면 <b>앱과 같은 계정</b>으로 로그인해 주세요.<br><span id="android-note" hidden>안드로이드폰은 카카오나 Google로 로그인해 주세요.<br></span><a href="https://bibleteum.com/privacy/" target="_blank" rel="noopener noreferrer">개인정보처리방침</a></small>
+  </div>
+</section>
+
+<section id="google-help" class="center" hidden>
+  <h1>Google 로그인은<br>이 앱 안에서 열리지 않아요</h1>
+  <p>Safari나 Chrome에서 이 페이지를 열어 주세요.</p>
+  <div class="bottom">
+    <a class="button main" id="open-outside" hidden>기본 브라우저에서 열기</a>
+    <button class="button" id="copy-link" type="button">링크 복사하기</button>
+    <button class="button" id="help-back" type="button">다른 계정으로 로그인하기</button>
+  </div>
+</section>
+
+<section id="claim-confirm" hidden>
+  <form id="shared-form">
+    <div id="shared-code">
+      <h1>교회 코드를 넣어 주세요</h1>
+      <p>교회에서 받은 6자리 코드예요.</p>
+      <label for="join-code">교회 코드</label>
+      <input type="text" id="join-code" maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="shared-info" hidden>
+      <h1>우리 교회가 맞나요?</h1>
+      <div class="ticket church">
+        <div class="upper"><div><b class="plus">바이블틈 플러스</b><strong id="shared-church"></strong></div><img src="book.png" alt=""></div>
+        <div class="lower"><span>이용 기간</span><b id="shared-period"></b></div>
+      </div>
+      <p id="shared-early" class="note" hidden>지금 등록해 두면 시작일부터 플러스를 쓸 수 있어요.</p>
+      <p id="shared-overlap" class="note" hidden>이미 플러스를 쓰고 있어요. 등록해도 지금 구독이 해지되거나 늘어나지 않아요.</p>
+      <label for="member-name">이름</label>
+      <input id="member-name" maxlength="20" autocomplete="off" aria-describedby="name-note">
+      <p class="hint" id="name-note">교회 담당자가 보는 명단에 이 이름이 나와요.</p>
+      <label class="tick"><input type="checkbox" id="member-consent" aria-required="true" aria-describedby="policy"><span>교회에 등록 정보 제공 동의 (필수)</span></label>
+      <div id="policy">
+        <dl><dt>받는 곳</dt><dd id="shared-recipient"></dd><dt>정보</dt><dd>이름, 등록일, 이용 상태</dd><dt>쓰는 곳</dt><dd>교회 단체 이용권 관리</dd><dt>보관</dt><dd>이용 기간이 끝날 때까지</dd></dl>
+        <p class="hint">읽기, 묵상, 필사, 앱 잠금 기록은 교회에 보내지 않아요. 동의하지 않으면 교회 이용권만 받을 수 없고, 앱은 그대로 쓸 수 있어요.</p>
+        <details><summary>동의 철회 안내</summary><p class="hint">교회 담당자에게 이용권 회수를 요청해 주세요. 회수하면 명단에서 지워지고, 이 이용권은 다시 등록할 수 없어요.</p></details>
+      </div>
+    </div>
+    <div class="bottom">
+      <button class="button main" type="submit" id="member-submit" disabled>교회 확인하기</button>
+      <button class="link" id="change-code" type="button">다른 교회 코드 넣기</button>
+    </div>
+  </form>
+  <div class="account"><span id="claim-account"></span><button class="link" type="button" id="claim-signout">다른 계정으로 로그인</button></div>
+</section>
+
+<section id="claim-success" hidden>
+  <div class="ticket">
+    <div class="upper"><img class="art" src="crown.png" alt="왕관을 쓴 틈이"><h1 tabindex="-1" id="claim-success-title">이용권을 받았어요</h1><p>앱에서 <b>같은 계정</b>으로 로그인하면<br><span id="claim-next"></span></p></div>
+    <dl class="lower"><div><dt>교회</dt><dd id="done-church"></dd></div><div><dt>이용 기간</dt><dd id="done-period"></dd></div><div><dt>등록한 계정</dt><dd id="done-account"></dd></div></dl>
+  </div>
+  <p class="note" id="done-event" hidden>교회 통독 모임이 열리면 시작일 전에도 앱에서 참여할 수 있어요.</p>
+  <p class="note" id="done-overlap" hidden>지금 쓰는 개인 구독은 자동으로 해지되지 않아요.</p>
+  <div class="bottom"><a class="button main" href="https://bibleteum.com/get/?src=church">앱 설치하기</a><a class="button" href="veruon:///">이미 있어요 · 앱 열기</a></div>
+</section>
+</main>
+<noscript>이 페이지를 열려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+</body>
+</html>

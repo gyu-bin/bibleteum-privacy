@@ -1,0 +1,135 @@
+// Church pass sign-up: bibleteum.com/church/#join=CODE. The code stays after '#', so it is not sent to the web server.
+// The form and the server calls are the operator site's own (web/usage-admin/shared-pass.js), copied in by export.mjs.
+// eslint-disable-next-line import/no-unresolved
+import { memberForm, passPeriod, watchTabSession } from "./shared-pass.js";
+const byId = id => document.getElementById(id);
+const text = (id, value) => { byId(id).textContent = value; };
+const page = "https://bibleteum.com/church/";
+const codeKey = "bibleteum-church-code";
+const ua = navigator.userAgent;
+const android = /Android/i.test(ua);
+const apple = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+// Google refuses to sign in inside other apps' browsers.
+const inApp = /KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Barcelona|Threads|NAVER\(inapp|Line\/|DaumApps|; wv\)/i.test(ua);
+const loginFailed = "로그인을 마치지 못했어요. 다시 시도해 주세요.";
+
+/** The code lives in this tab across sign-in; the address is cleaned so it is not left in the history. */
+function takeCode() {
+  const fragment = location.hash.slice(1);
+  const failed = /(^|[?&#])error=/.test(location.search + location.hash);
+  const join = /^(?:join=)?(?:C-)?([A-Z2-9]{6})$/i.exec(fragment);
+  let code = join ? join[1].toUpperCase() : "";
+  try {
+    if (join) sessionStorage.setItem(codeKey, code);
+    else code = sessionStorage.getItem(codeKey) ?? "";
+  } catch { /* Sign-in reports blocked tab storage itself. */ }
+  if (fragment || failed) history.replaceState(null, "", location.pathname + (failed ? "" : location.search));
+  return { code, failed, wrong: !!fragment && !join && !failed && fragment !== "join" };
+}
+
+function accountLabel(user) {
+  const profile = user.user_metadata ?? {};
+  const provider = { kakao: "카카오", apple: "Apple", google: "Google" }[user.app_metadata?.provider] ?? "바이블틈";
+  const identity = (user.email || profile.full_name || profile.name || profile.user_name || "").slice(0, 160);
+  return identity ? `${provider} · ${identity}` : `${provider} 계정`;
+}
+
+async function main() {
+  const { code, failed, wrong } = takeCode();
+  const response = await fetch("config.json", { cache: "no-store" });
+  if (!response.ok) throw new Error("configuration");
+  const config = await response.json();
+  const client = globalThis.supabase.createClient(config.url, config.key, {
+    auth: { flowType: "pkce", storage: sessionStorage, storageKey: "bibleteum-church-session" },
+  });
+  const providers = [...document.querySelectorAll("[data-provider]")];
+  // The Android app has no Apple sign-in, so a pass registered with it could not be used there.
+  document.querySelector("[data-provider=apple]").hidden = android;
+  byId("android-note").hidden = android || apple;
+
+  let user, dispose, done = false, rendered = false, message = failed ? loginFailed
+    : wrong ? "링크가 중간에 잘렸을 수 있어요. 로그인한 뒤 교회 코드를 직접 넣어 주세요." : "";
+  const show = section => {
+    for (const id of ["claim-login", "google-help", "claim-confirm", "claim-success"]) byId(id).hidden = id !== section;
+    scrollTo(0, 0);
+  };
+  const setBusy = value => { for (const button of providers) button.disabled = value; };
+
+  function finished(_, result) {
+    done = true;
+    try { sessionStorage.removeItem(codeKey); } catch { /* Nothing was kept. */ }
+    text("claim-status", "");
+    text("claim-next", result.early
+      ? new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", timeZone: "Asia/Seoul" }).format(new Date(result.starts)) + "부터 플러스를 쓸 수 있어요."
+      : "플러스를 바로 쓸 수 있어요.");
+    text("done-church", result.church);
+    text("done-period", passPeriod(result));
+    text("done-account", accountLabel(user));
+    byId("done-event").hidden = !result.early;
+    byId("done-overlap").hidden = !result.plusActive;
+    show("claim-success");
+    byId("claim-success-title").focus();
+  }
+
+  function render(session) {
+    const next = session?.user?.is_anonymous ? undefined : session?.user;
+    if (done || (rendered && user?.id === next?.id)) return;
+    rendered = true;
+    user = next;
+    dispose?.();
+    dispose = undefined;
+    text("claim-status", message);
+    message = "";
+    show(user ? "claim-confirm" : "claim-login");
+    if (!user) return;
+    text("claim-account", accountLabel(user));
+    dispose = memberForm(client, user.id, code, finished);
+  }
+  const reconcile = watchTabSession(client.auth, render, () => {
+    render(null);
+    text("claim-status", "로그인 상태를 확인하지 못했어요. 페이지를 새로 열어 주세요.");
+  });
+
+  const link = page + (code ? "#join=" + code : "");
+  if (/KAKAOTALK/i.test(ua)) {
+    byId("open-outside").href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(link);
+    byId("open-outside").hidden = false;
+  }
+  byId("copy-link").onclick = async event => {
+    const button = event.currentTarget;
+    try { await navigator.clipboard.writeText(link); button.textContent = "링크를 복사했어요"; }
+    catch { button.textContent = "교회에서 받은 링크를 길게 눌러 복사해 주세요"; }
+  };
+  byId("help-back").onclick = () => show("claim-login");
+
+  for (const button of providers) {
+    button.onclick = async () => {
+      const provider = button.dataset.provider;
+      if (provider === "google" && inApp) { text("claim-status", ""); show("google-help"); return; }
+      setBusy(true);
+      try {
+        const { error } = await client.auth.signInWithOAuth({ provider, options: {
+          redirectTo: new URL("./", location.href.split(/[?#]/)[0]).href,
+          queryParams: provider === "kakao" ? { scope: "profile_nickname" } : {},
+        } });
+        if (error) throw error;
+      } catch {
+        text("claim-status", "로그인 화면을 열지 못했어요. 다시 시도해 주세요.");
+        setBusy(false);
+      }
+    };
+  }
+  // Coming back with the browser's back button restores the page as it was left: buttons off.
+  addEventListener("pageshow", event => { if (event.persisted) setBusy(false); });
+  byId("claim-signout").onclick = async () => {
+    try {
+      const { error } = await client.auth.signOut({ scope: "local" });
+      if (error) throw error;
+      await reconcile();
+    } catch { text("claim-status", "로그아웃하지 못했어요. 다시 시도해 주세요."); }
+  };
+}
+
+// A second QR can open in the same tab, changing only the fragment.
+addEventListener("hashchange", () => location.reload());
+void main().catch(() => text("claim-status", "페이지를 열지 못했어요. 인터넷 연결을 확인한 뒤 다시 열어 주세요."));
