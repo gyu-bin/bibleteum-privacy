@@ -116,6 +116,7 @@ async function init(){
  const obj=await r.json()
  if(!Array.isArray(obj.providers))throw Error()
  config=obj
+ if(obj.closed&&!query.has('reserved'))return location.replace('https://bibleteum.com/') // the server clock, for a device whose own clock is behind
  if(kakaoTalk&&!obj.closed&&obj.providers.includes('kakao'))kakaoPrepare()
  if(!obj.closed&&obj.providers.length)document.querySelectorAll('main .cta').forEach(el=>{el.textContent=t('무료로 사전예약하기','Pre-register for free');el.nextElementSibling.textContent=t('간편 로그인 한 번이면 예약 완료!','One quick sign-in and you are in!')})
  if(obj.closed||!obj.providers.length){
