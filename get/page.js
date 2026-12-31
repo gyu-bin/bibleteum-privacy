@@ -30,19 +30,31 @@
   // "?src=share_card" and the like are passed on to the stores so each source is counted apart.
   var src = ((new URLSearchParams(location.search).get("src") || "web").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 40)) || "web";
   var play = "https://play.google.com/store/apps/details?id=com.veruon.app&hl=" + playLanguage + "&referrer=" + encodeURIComponent("utm_source=" + src + "&utm_medium=get_page");
+  // Until Google Play opens, the Android button shows how to hear about it: the KakaoTalk channel (Korean only).
+  var channelUrl = "https://pf.kakao.com/_sbkDX/friend", channelDialog = null;
+  var showChannel = function (event) {
+    if (!window.HTMLDialogElement) return; // old browsers follow the link to the channel
+    event.preventDefault();
+    if (!channelDialog) {
+      channelDialog = document.createElement("dialog");
+      channelDialog.className = "soon-dialog";
+      channelDialog.setAttribute("aria-labelledby", "soon-title");
+      channelDialog.innerHTML = '<h2 id="soon-title">안드로이드는 곧 열려요</h2><p>카톡 채널을 추가하면<br>열렸을 때 알려 드려요.</p>'
+        + '<a class="store talk" href="' + channelUrl + '" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6C6.6 3.6 2.3 7 2.3 11.2c0 2.7 1.8 5.1 4.5 6.4l-.9 3.4c-.1.4.3.7.6.4l4-2.7c.5.1 1 .1 1.5.1 5.4 0 9.7-3.4 9.7-7.6S17.4 3.6 12 3.6z"/></svg><b>카톡으로 오픈 알림 받기</b></a>'
+        + '<button type="button">닫기</button>';
+      channelDialog.querySelector("button").addEventListener("click", function () { channelDialog.close(); });
+      channelDialog.addEventListener("click", function (e) { if (e.target === channelDialog) channelDialog.close(); });
+      document.body.appendChild(channelDialog);
+    }
+    channelDialog.showModal();
+  };
   links("android").forEach(function (a) {
     if (!androidSoon) { a.href = play; return; }
-    // Until Play opens, an Android phone gets one tap to add the KakaoTalk channel, where the opening is announced.
-    if (android && lang === "ko") {
-      a.href = "https://pf.kakao.com/_sbkDX/friend";
-      a.classList.add("talk");
-      a.querySelector("path").setAttribute("d", "M12 3.6C6.6 3.6 2.3 7 2.3 11.2c0 2.7 1.8 5.1 4.5 6.4l-.9 3.4c-.1.4.3.7.6.4l4-2.7c.5.1 1 .1 1.5.1 5.4 0 9.7-3.4 9.7-7.6S17.4 3.6 12 3.6z");
-      a.querySelector("small").textContent = "안드로이드는 조금만 기다려 주세요";
-      a.querySelector("b").textContent = "카톡으로 오픈 알림 받기";
-      var note = document.createElement("p");
-      note.className = "talk-note";
-      note.textContent = "채널을 추가하면 열리는 날 카톡으로 알려드려요.";
-      a.insertAdjacentElement("afterend", note);
+    if (lang === "ko") {
+      a.href = channelUrl;
+      a.setAttribute("aria-haspopup", "dialog");
+      a.querySelector("small").textContent = "조금만 기다려 주세요";
+      a.addEventListener("click", showChannel);
       return;
     }
     a.removeAttribute("href");
