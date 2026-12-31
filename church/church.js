@@ -10,6 +10,8 @@ const nonceKey = "bibleteum-church-nonce";
 // Google and Apple go through the pre-registration sign-in function, which already holds their web keys (PD-1184).
 const signInStart = "/functions/v1/preorder-2027/start";
 const ua = navigator.userAgent;
+// While Google Play is still reviewing the first release: Android gets the download page, which says so (get/page.js).
+const androidSoon = true;
 const android = /Android/i.test(ua);
 const apple = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 // Google refuses to sign in inside other apps' browsers.
@@ -119,7 +121,7 @@ async function main() {
 
   // The app store itself, one tap from here; a computer gets the page with both stores.
   if (apple) byId("install").href = "https://apps.apple.com/kr/app/id6827408979";
-  else if (android) byId("install").href = "https://play.google.com/store/apps/details?id=com.veruon.app";
+  else if (android && !androidSoon) byId("install").href = "https://play.google.com/store/apps/details?id=com.veruon.app";
   const link = page + "#join=" + code;
   if (/KAKAOTALK/i.test(ua)) {
     byId("open-outside").href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(link);

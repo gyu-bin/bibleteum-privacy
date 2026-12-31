@@ -2,13 +2,15 @@
 // the feature tabs and today's mark on the week. No scroll-driven animation.
 (function () {
   var ua = navigator.userAgent || "";
+  // While Google Play is still reviewing the first release. Set to false (and in church/church.js) once it is open.
+  var androidSoon = true;
   var android = /Android/.test(ua);
   var ios = !android && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
   var links = function (name) { return Array.prototype.slice.call(document.querySelectorAll('[data-store="' + name + '"]')); };
   if (ios) links("android").forEach(function (a) { a.hidden = true; });
   if (android) links("ios").forEach(function (a) { a.hidden = true; });
   // On Android the one store shown is the main action, in red like the App Store button on iPhone.
-  if (android) links("android").forEach(function (a) { a.classList.add("primary"); });
+  if (android && !androidSoon) links("android").forEach(function (a) { a.classList.add("primary"); });
   if (ios || android) document.getElementById("open").hidden = false;
 
   // Language (i18n.js picked it): the picker reloads in the chosen language and remembers it on this device.
@@ -28,7 +30,15 @@
   // "?src=share_card" and the like are passed on to the stores so each source is counted apart.
   var src = ((new URLSearchParams(location.search).get("src") || "web").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 40)) || "web";
   var play = "https://play.google.com/store/apps/details?id=com.veruon.app&hl=" + playLanguage + "&referrer=" + encodeURIComponent("utm_source=" + src + "&utm_medium=get_page");
-  links("android").forEach(function (a) { a.href = play; });
+  links("android").forEach(function (a) {
+    if (!androidSoon) { a.href = play; return; }
+    a.removeAttribute("href");
+    a.setAttribute("role", "link");
+    a.setAttribute("aria-disabled", "true");
+    a.classList.add("soon");
+    a.querySelector("small").textContent = "곧 열려요";
+  });
+  if (androidSoon) document.querySelector("#get p").textContent = "iPhone은 지금, Android는 곧 받을 수 있어요.";
 
   // The code card's copy button (referral and family invites).
   function copier(code, prefix, copiedText) {

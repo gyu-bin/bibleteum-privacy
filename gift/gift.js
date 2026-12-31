@@ -38,9 +38,9 @@ const gifts='<ul class="gifts"><li><b>바이블틈 플러스</b><span>2월 28일
 
 const results={
   granted:()=>show('<h1>선물을 넣어 드렸어요</h1><p>앱을 열면 플러스를 바로 쓸 수 있어요.</p>'+gifts+
-    '<a class="button main" href="veruon://">바이블틈 열기</a><small>꾸미기는 앱을 최신으로 업데이트하면<br>달란트샵에서 볼 수 있어요.</small>'),
+    '<a class="button main" href="veruon://">바이블틈 열기</a><a class="button" href="https://bibleteum.com/">앱 설치하기</a><small>꾸미기는 앱을 최신으로 업데이트하면<br>달란트샵에서 볼 수 있어요.</small>'),
   existing:()=>show('<h1>이미 선물을 받은 계정이에요</h1><p>앱에서 플러스를 쓸 수 있어요.</p>'+gifts+
-    '<a class="button main" href="veruon://">바이블틈 열기</a><small>꾸미기는 앱을 최신으로 업데이트하면<br>달란트샵에서 볼 수 있어요.</small>'),
+    '<a class="button main" href="veruon://">바이블틈 열기</a><a class="button" href="https://bibleteum.com/">앱 설치하기</a><small>꾸미기는 앱을 최신으로 업데이트하면<br>달란트샵에서 볼 수 있어요.</small>'),
   no_account:p=>{
     show('<h1>이 '+(names[p]||'로그인')+' 계정으로<br>가입한 기록이 없어요</h1><p>앱의 설정 → 내 프로필에서 로그인 방법을 확인하고, <b>같은 방법으로</b> 다시 로그인해 주세요.<br>링크는 그대로 쓸 수 있어요.</p><div style="margin-top:22px">'+buttons()+'</div><small>앱에서 로그인한 적이 없다면 앱에서 먼저 로그인해 주세요.<br>이메일로 가입했다면 문자에 답장으로 알려 주세요.</small>')
     wire()
