@@ -47,6 +47,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-o
 .store { display: inline-flex; align-items: center; gap: 12px; min-width: 184px; min-height: 56px; padding: 0 22px; border-radius: 12px; border: 1px solid var(--control); background: var(--paper); color: var(--ink); text-decoration: none; transition: transform 160ms var(--ease-out), background-color 160ms, border-color 160ms; }
 .store.primary { background: var(--red); border-color: var(--red); color: #fff; }
 .store.soon { background: var(--soft); border-color: var(--soft); color: var(--muted); cursor: default; }
+.store.talk { background: #fee500; border-color: #fee500; color: #191919; }
+.store.talk span { text-align: left; }
+.stores .talk-note { flex: 1 1 100%; margin: 2px 0 0; font-size: .86rem; line-height: 1.5; color: var(--muted); }
 .store svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
 .store span { display: grid; line-height: 1.2; }
 .store small { font-size: .72rem; font-weight: 500; opacity: .85; }
@@ -54,7 +57,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-o
 .store:not(.soon):active, .top-cta:active, .mail:active, .copy:active, .band-btn:active { transform: scale(.97); }
 @media (hover: hover) {
   .store.primary:hover { background: var(--red-pressed); border-color: var(--red-pressed); }
-  .store:not(.primary):not(.soon):hover, .mail:hover, .copy:hover { border-color: var(--ink); }
+  .store:not(.primary):not(.soon):not(.talk):hover, .mail:hover, .copy:hover { border-color: var(--ink); }
 }
 .open-app { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: var(--muted); font-size: .95rem; text-underline-offset: 3px; }
 

@@ -32,6 +32,19 @@
   var play = "https://play.google.com/store/apps/details?id=com.veruon.app&hl=" + playLanguage + "&referrer=" + encodeURIComponent("utm_source=" + src + "&utm_medium=get_page");
   links("android").forEach(function (a) {
     if (!androidSoon) { a.href = play; return; }
+    // Until Play opens, an Android phone gets one tap to add the KakaoTalk channel, where the opening is announced.
+    if (android && lang === "ko") {
+      a.href = "https://pf.kakao.com/_sbkDX/friend";
+      a.classList.add("talk");
+      a.querySelector("path").setAttribute("d", "M12 3.6C6.6 3.6 2.3 7 2.3 11.2c0 2.7 1.8 5.1 4.5 6.4l-.9 3.4c-.1.4.3.7.6.4l4-2.7c.5.1 1 .1 1.5.1 5.4 0 9.7-3.4 9.7-7.6S17.4 3.6 12 3.6z");
+      a.querySelector("small").textContent = "안드로이드는 곧 열려요";
+      a.querySelector("b").textContent = "카톡으로 오픈 알림 받기";
+      var note = document.createElement("p");
+      note.className = "talk-note";
+      note.textContent = "채널을 추가하면 열리는 날 카톡으로 알려드려요.";
+      a.insertAdjacentElement("afterend", note);
+      return;
+    }
     a.removeAttribute("href");
     a.setAttribute("role", "link");
     a.setAttribute("aria-disabled", "true");
