@@ -36,9 +36,9 @@
     a.setAttribute("role", "link");
     a.setAttribute("aria-disabled", "true");
     a.classList.add("soon");
-    a.querySelector("small").textContent = "곧 열려요";
+    a.querySelector("small").textContent = "조금만 기다려 주세요";
   });
-  if (androidSoon) document.querySelector("#get p").textContent = "iPhone은 지금, Android는 곧 받을 수 있어요.";
+  if (androidSoon) document.querySelector("#get p").textContent = "안드로이드도 거의 다 왔어요. 곧 만나요!";
 
   // The code card's copy button (referral and family invites).
   function copier(code, prefix, copiedText) {
