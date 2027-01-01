@@ -10,8 +10,6 @@ const nonceKey = "bibleteum-church-nonce";
 // Google and Apple go through the pre-registration sign-in function, which already holds their web keys (PD-1184).
 const signInStart = "/functions/v1/preorder-2027/start";
 const ua = navigator.userAgent;
-// While Google Play is still reviewing the first release: Android gets the download page, which says so (get/page.js).
-const androidSoon = true;
 const android = /Android/i.test(ua);
 const apple = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 // Google refuses to sign in inside other apps' browsers.
@@ -49,11 +47,12 @@ async function finishSignIn(auth, answer) {
 
 const providerNames = { kakao: "카카오", apple: "Apple", google: "Google" };
 
-function accountLabel(user) {
+function accountLabel(user, includeProvider = true) {
   const profile = user.user_metadata ?? {};
   const provider = providerNames[user.app_metadata?.provider] ?? "바이블틈";
   const identity = (user.email || profile.full_name || profile.name || profile.user_name || "").slice(0, 160);
-  return identity ? `${provider} · ${identity}` : `${provider} 계정`;
+  if (!identity) return `${provider} 계정`;
+  return includeProvider ? `${provider} · ${identity}` : identity;
 }
 
 async function main() {
@@ -87,7 +86,7 @@ async function main() {
       : "플러스를 바로 쓸 수 있어요.");
     text("done-church", result.church);
     text("done-period", passPeriod(result));
-    text("done-account", accountLabel(user));
+    text("done-account", accountLabel(user, !android));
     // The pass belongs to this sign-in: another one in the app is another account, without the pass.
     const provider = user.app_metadata?.provider;
     if (providerNames[provider]) {
@@ -119,9 +118,15 @@ async function main() {
     text("claim-status", "로그인 상태를 확인하지 못했어요. 페이지를 새로 열어 주세요.");
   });
 
-  // The app store itself, one tap from here; a computer gets the page with both stores.
+  // The download page handles Google Play availability. Channel membership is optional.
   if (apple) byId("install").href = "https://apps.apple.com/kr/app/id6827408979";
-  else if (android && !androidSoon) byId("install").href = "https://play.google.com/store/apps/details?id=com.veruon.app";
+  else if (android && byId("add-channel")) {
+    byId("add-channel").hidden = false;
+    byId("install").classList.remove("main");
+    const receipt = byId("claim-success");
+    receipt.classList.add("android-pass");
+    receipt.querySelector(".pass-details")?.append(byId("same-login"));
+  }
   const link = page + "#join=" + code;
   if (/KAKAOTALK/i.test(ua)) {
     byId("open-outside").href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(link);

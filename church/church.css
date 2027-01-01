@@ -63,6 +63,56 @@ details .hint{margin:0}
 .same[data-login=google] i{background-image:url(../start/google-login-mark.png)}
 .same[data-login=apple] i{background:#000 center/60px no-repeat url(../start/apple-login-round.png);box-shadow:0 0 0 1px #62646d}
 #claim-success .art{height:clamp(96px,17svh,150px)}
+#claim-success:not(.android-pass) .android-only{display:none}
+.android-pass .ticket{background:none;box-shadow:none;overflow:visible;margin-block:auto}
+.android-pass .upper{padding:8px 0 clamp(20px,4svh,36px)}
+.android-pass .celebration{position:relative;isolation:isolate}
+.celebration svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.android-pass h1{font-size:26px;letter-spacing:-.035em}
+.android-pass #claim-next{margin-top:6px;color:#60616b}
+.android-pass .pass-details{
+  background:white;border-radius:16px;box-shadow:0 5px 20px #24242b0a;
+  padding:0 20px;
+}
+.android-pass .pass-heading{
+  display:flex;align-items:center;gap:7px;padding:17px 0;
+  color:var(--red);font-size:17px;font-weight:750;
+}
+.android-pass dl.lower{border-top:1.5px dashed var(--line);padding:12px 0;font-size:15px}
+.android-pass .lower:before,.android-pass .lower:after{width:18px;height:18px;top:-10px}
+.android-pass .lower:before{left:-29px}
+.android-pass .lower:after{right:-29px}
+.android-pass dl.lower div{gap:10px;padding:5px 0}
+.android-pass dl.lower dd{font-weight:600;min-width:0}
+.android-pass .same{
+  border-top:1px solid #eeeff2;border-radius:0;padding:14px 0;margin:0;
+  background:none;gap:8px;justify-content:center;
+}
+.android-pass .same i{width:24px;height:24px;background-size:17px}
+.android-pass .same[data-login=kakao] i:before{width:14px;height:12px}
+.android-pass .same b{color:#50515d;font-weight:550;font-size:14px;margin:0;text-wrap:balance}
+.android-pass .same span,.android-pass .open-prefix{display:none}
+.android-pass .bottom{margin-top:0;padding-top:18px}
+#add-channel{min-height:56px;font-size:17px;font-weight:700;border-radius:14px}
+#add-channel:before{flex:none}
+#add-channel:active{background:#f6d900;border-color:#f6d900}
+.android-pass .app-links{display:flex;justify-content:center;align-items:center;margin-top:8px}
+.android-pass .app-links:before{content:"";height:14px;width:1px;background:#d7d8df;order:1}
+.android-pass #open-app{order:2}
+.android-pass .app-links .button{
+  width:43%;padding:8px 4px;margin:0;gap:6px;min-height:46px;border:0;background:none;
+  color:#51515d;font-size:15px;font-weight:600;
+}
+.android-pass .app-links .button:active{color:var(--ink);background:#eaecef}
+@media (hover:hover){
+  .android-pass .app-links .button:hover{color:var(--ink);background:#eaecef}
+}
+@media (max-height:690px){
+  .android-pass .upper{padding:0 0 16px}
+  .android-pass .pass-heading,.android-pass .same{padding:10px 0}
+  .android-pass dl.lower{padding:8px 0}
+  .android-pass .bottom{padding-top:10px}
+}
 .link{min-height:44px;padding:6px 0;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;letter-spacing:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #shared-notice{padding-bottom:20px}
 #shared-notice .button{width:calc(100% - 36px);margin:0 auto}
