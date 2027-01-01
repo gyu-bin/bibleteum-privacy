@@ -5,6 +5,10 @@
   var LANGS = ["ko", "en", "es", "pt"];
   var D = {
 "en": {
+"App Store에서 무료로 받을 수 있어요.": "Download for free on the App Store.",
+"안드로이드 출시 준비 중": "Coming soon to Android",
+"링크를 보관해 두세요. Google Play에 출시되면 앱을 설치하고 로그인해 주세요.": "Save this link. Once the app is available on Google Play, install it and sign in.",
+"안드로이드 출시 준비 중이에요. 앱이 없다면 Google Play 출시 후 설치하고 이 링크를 다시 열어 주세요.": "Android is coming soon. If you don’t have the app, install it once it’s on Google Play and reopen this link.",
 "앱 잠금": "App lock",
 "개역개정": "NKRV",
 "성경 번역본": "Bible versions",
@@ -217,6 +221,10 @@
 "빛을 낮이라 칭하시고 어두움을 밤이라 칭하시니라": "God called the light “day”, and the darkness he called “night”. There was evening and there was morning, the first day."
 },
 "es": {
+"App Store에서 무료로 받을 수 있어요.": "Descarga la app gratis en el App Store.",
+"안드로이드 출시 준비 중": "Próximamente en Android",
+"링크를 보관해 두세요. Google Play에 출시되면 앱을 설치하고 로그인해 주세요.": "Guarda este enlace. Cuando la app esté disponible en Google Play, instálala e inicia sesión.",
+"안드로이드 출시 준비 중이에요. 앱이 없다면 Google Play 출시 후 설치하고 이 링크를 다시 열어 주세요.": "Pronto llegará a Android. Si no tienes la app, instálala cuando esté en Google Play y vuelve a abrir este enlace.",
 "앱 잠금": "Bloqueo de apps",
 "개역개정": "NKRV",
 "성경 번역본": "Versiones de la Biblia",
@@ -429,6 +437,10 @@
 "빛을 낮이라 칭하시고 어두움을 밤이라 칭하시니라": "A la luz Dios la llamó «día», y a la oscuridad la llamó «noche». Pasó la tarde y pasó la mañana, y se completó, así, el primer día."
 },
 "pt": {
+"App Store에서 무료로 받을 수 있어요.": "Baixe grátis na App Store.",
+"안드로이드 출시 준비 중": "Em breve no Android",
+"링크를 보관해 두세요. Google Play에 출시되면 앱을 설치하고 로그인해 주세요.": "Guarde este link. Assim que o app estiver disponível no Google Play, instale-o e entre na sua conta.",
+"안드로이드 출시 준비 중이에요. 앱이 없다면 Google Play 출시 후 설치하고 이 링크를 다시 열어 주세요.": "Em breve no Android. Se ainda não tem o app, instale-o quando estiver no Google Play e abra este link novamente.",
 "앱 잠금": "Bloqueio de apps",
 "개역개정": "NKRV",
 "성경 번역본": "Versões da Bíblia",

@@ -2,7 +2,7 @@
 // the feature tabs and today's mark on the week. No scroll-driven animation.
 (function () {
   var ua = navigator.userAgent || "";
-  // While Google Play is still reviewing the first release. Set to false (and in church/church.js) once it is open.
+  // While Google Play is still reviewing the first release. Set to false once it is open. The church page also uses this download flow.
   var androidSoon = true;
   var android = /Android/.test(ua);
   var ios = !android && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
@@ -29,6 +29,17 @@
 
   // "?src=share_card" and the like are passed on to the stores so each source is counted apart.
   var src = ((new URLSearchParams(location.search).get("src") || "web").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 40)) || "web";
+  // A second invitation can reuse the same tab without loading the document.
+  // Rebuild the visible code, copy handler and app link together, including on history navigation.
+  var initialHash = location.hash;
+  function checkInvite() {
+    if (location.hash === initialHash) return;
+    if (/^(family|referral|group_invite)$/.test(src) || [initialHash, location.hash].some(function (hash) {
+      return /^#(family|ref|join)=/i.test(hash);
+    })) location.reload();
+  }
+  window.addEventListener("hashchange", checkInvite);
+  window.addEventListener("pageshow", checkInvite);
   var play = "https://play.google.com/store/apps/details?id=com.veruon.app&hl=" + playLanguage + "&referrer=" + encodeURIComponent("utm_source=" + src + "&utm_medium=get_page");
   // Until Google Play opens, the Android button shows how to hear about it: the KakaoTalk channel (Korean only).
   var channelUrl = "https://pf.kakao.com/_sbkDX/friend", channelDialog = null;
@@ -63,7 +74,17 @@
     a.classList.add("soon");
     a.querySelector("small").textContent = "조금만 기다려 주세요";
   });
-  if (androidSoon) document.querySelector("#get p").textContent = "안드로이드도 거의 다 왔어요. 곧 만나요!";
+  var waitingForPlay = android && androidSoon;
+  if (androidSoon) document.querySelector("#get p").textContent = ios
+    ? t("App Store에서 무료로 받을 수 있어요.")
+    : t("안드로이드도 거의 다 왔어요. 곧 만나요!");
+
+  function showInstallStep(id) {
+    if (!waitingForPlay) return;
+    var step = document.getElementById(id).querySelector("li");
+    step.querySelector("b").textContent = t("안드로이드 출시 준비 중");
+    step.querySelector("span").textContent = t("링크를 보관해 두세요. Google Play에 출시되면 앱을 설치하고 로그인해 주세요.");
+  }
 
   // The code card's copy button (referral and family invites).
   function copier(code, prefix, copiedText) {
@@ -101,6 +122,8 @@
   if (src === "group_invite" || location.hash.indexOf("#join=") === 0) {
     document.body.classList.add("invite");
     document.querySelectorAll(".stage, .band, .why, .steps-section, .features-section, .contents, .compare, .together, .closing").forEach(function (el) { el.hidden = true; });
+    // The closing #get section is hidden here. Its shortcut would erase #join.
+    document.querySelector(".top .top-cta").hidden = true;
     document.getElementById("title").textContent = t("바이블틈 모임 초대");
     document.querySelector(".hero-copy .lead").textContent = invite
       ? t("초대를 열면 코드가 채워져요. 모임에 들어갈지 앱에서 선택할 수 있어요.")
@@ -111,7 +134,9 @@
       open.href = "veruon://join-group#" + invite[1].toLowerCase() + "." + invite[2].toUpperCase();
       open.textContent = t("바이블틈에서 초대 열기");
       var note = document.getElementById("invitation-note");
-      note.textContent = t("앱이 없다면 설치한 뒤 이 초대 링크를 다시 열어 주세요.");
+      note.textContent = waitingForPlay
+        ? t("안드로이드 출시 준비 중이에요. 앱이 없다면 Google Play 출시 후 설치하고 이 링크를 다시 열어 주세요.")
+        : t("앱이 없다면 설치한 뒤 이 초대 링크를 다시 열어 주세요.");
       note.hidden = false;
     }
     translatePage();
@@ -133,6 +158,7 @@
       translatePage();
       return;
     }
+    showInstallStep("referral-steps");
     var code = referral[1].toUpperCase();
     document.title = t("바이블틈 · 친구 초대 ") + code;
     document.getElementById("referral-code").textContent = code;
@@ -158,6 +184,7 @@
       translatePage();
       return;
     }
+    showInstallStep("family-steps");
     var familyCode = family[1].toUpperCase();
     var spaced = familyCode.slice(0, 4) + "-" + familyCode.slice(4);
     document.title = t("바이블틈 · 가족 플러스 초대");
