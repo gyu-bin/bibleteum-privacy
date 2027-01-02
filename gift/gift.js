@@ -31,7 +31,7 @@ function wire(){
 }
 function login(){
   show('<h1>설문에 참여해 주셔서 감사해요</h1><p><b>앱에서 쓰는 계정</b>으로 로그인하면<br>선물을 바로 넣어 드려요.</p>'+gifts+buttons()+
-    '<small>링크 하나로 한 계정만 받을 수 있어요.<br>선물을 넣기 위해 받은 계정과 시각을 저장해요.<br><a href="https://bibleteum.com/privacy/" target="_blank" rel="noopener">개인정보처리방침</a></small>')
+    '<small>선물은 계정당 한 번만 받을 수 있어요.<br>선물을 넣기 위해 받은 계정과 시각을 저장해요.<br><a href="https://bibleteum.com/privacy/" target="_blank" rel="noopener">개인정보처리방침</a></small>')
   wire()
 }
 const gifts='<ul class="gifts"><li><b>바이블틈 플러스</b><span>2월 28일까지</span></li><li><b>우수 테스터 꾸미기</b><span>목도리 · 배경 · 테두리</span></li></ul>'
@@ -45,7 +45,7 @@ const results={
     show('<h1>이 '+(names[p]||'로그인')+' 계정으로<br>가입한 기록이 없어요</h1><p>앱의 설정 → 내 프로필에서 로그인 방법을 확인하고, <b>같은 방법으로</b> 다시 로그인해 주세요.<br>링크는 그대로 쓸 수 있어요.</p><div style="margin-top:22px">'+buttons()+'</div><small>앱에서 로그인한 적이 없다면 앱에서 먼저 로그인해 주세요.<br>이메일로 가입했다면 문자에 답장으로 알려 주세요.</small>')
     wire()
   },
-  used:()=>show('<h1>다른 계정이 이미 쓴 링크예요</h1><p>링크 하나로 한 계정만 받을 수 있어요.<br>본인이 받은 게 아니라면 문자에 답장으로 알려 주세요.</p>'),
+  used:()=>show('<h1>선물 수령 인원이 모두 찼어요</h1><p>이 링크로 받을 수 있는 선물이 모두 지급됐어요.<br>문의가 있다면 문자에 답장으로 알려 주세요.</p>'),
   expired:()=>show('<h1>선물 받는 기간이 끝났어요</h1><p>2월 28일까지 받을 수 있는 링크였어요.</p>'),
   invalid:()=>show('<h1>링크를 다시 확인해 주세요</h1><p>주소가 중간에 잘렸을 수 있어요.<br>문자로 받은 링크를 처음부터 끝까지 눌러 열어 주세요.</p>'+help),
   retry:()=>{
