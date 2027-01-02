@@ -3,7 +3,7 @@
 (function () {
   var ua = navigator.userAgent || "";
   // While Google Play is still reviewing the first release. Set to false once it is open. The church page also uses this download flow.
-  var androidSoon = true;
+  var androidSoon = false;
   var android = /Android/.test(ua);
   var ios = !android && (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
   var links = function (name) { return Array.prototype.slice.call(document.querySelectorAll('[data-store="' + name + '"]')); };
